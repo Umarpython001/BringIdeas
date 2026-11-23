@@ -25,7 +25,10 @@ BEGIN
             NEW.email, 
             NULLIF(NEW.raw_user_meta_data ->> 'age', '')::integer,            
             NEW.raw_user_meta_data ->> 'university', 
-            NEW.raw_user_meta_data ->> , 
+            NULLIF(
+                NEW.raw_user_meta_data ->> 'occupation', 
+                ''
+                )::public.occupation_enum,
             NEW.raw_user_meta_data ->> 'occupation_other', 
             NEW.created_at, 
             NEW.updated_at);
