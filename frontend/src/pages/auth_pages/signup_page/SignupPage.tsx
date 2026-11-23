@@ -4,11 +4,11 @@ import { signUpUser } from '../../../services/authService';
 import '../auth.css';
 
 const OCCUPATIONS = [
-  { value: 'student', label: 'Student' },
-  { value: 'freelancer', label: 'Freelancer' },
-  { value: 'developer', label: 'Developer' },
-  { value: 'designer', label: 'Designer' },
-  { value: 'other', label: 'Other' },
+  { value: 'Student', label: 'Student' },
+  { value: 'Freelancer', label: 'Freelancer' },
+  { value: 'Developer', label: 'Developer' },
+  { value: 'Designer', label: 'Designer' },
+  { value: 'Other', label: 'Other' },
 ] as const;
 
 type Values = {
