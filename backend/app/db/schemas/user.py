@@ -88,9 +88,10 @@ class UserTable(Base):
         nullable=False,
     )
 
-    university: Mapped[str] = mapped_column(
+    university: Mapped[str | None] = mapped_column(
         String(255),
-        nullable=False,
+        nullable=True,
+        default=None
     )
 
     occupation: Mapped[Occupation] = mapped_column(
