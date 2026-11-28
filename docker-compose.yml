@@ -1,32 +1,27 @@
-services:services:
+services:
   backend:
-    build: ./backend
+    build: 
+      context: ./backend
     image: bring-ideas-backend:latest
+    container_name: bring-ideas-be-container
     ports:
       - "8000:5000"
-    environment:
-      - DATABASE_URL=${DATABASE_URL}
-    depends_on:
-      db:
-        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
 
-  fronted:
-    build: ./frontend
-    image: bring-ideas-frontend:latest
+  frontend:
+    build: 
+      context: ./frontend
     ports:
-      - "3000:3000"
+      - "5173:5173"
+    image: bring-ideas-frontend:latest
+    container_name: bring-ideas-fe-container
+    env_file:
+      - ./frontend/.env.local
     depends_on:
       - backend
-
-  # db:
-  #   image: postgres:16-alpine
-  #   container_name: bring-ideas-db
-  #   environment:
-  #     - POSTGRES_DB=${POSTGRES_DB}
-  #     - POSTGRES_USER=${POSTGRES_USER}
-  #     - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U postgres"]
-  #     interval: 5s
-  #     timeout: 5s
-  #     retries: 5
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
