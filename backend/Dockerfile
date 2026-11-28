@@ -17,4 +17,4 @@ COPY . .
 EXPOSE 5000
 
 # Still in development, so we use uvicorn with --reload for hot-reloading
-CMD ["python", "-m", "uvicorn", "app.main:app", "--port", "5000", "--reload"]
+CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5000", "--reload"]
