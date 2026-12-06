@@ -88,7 +88,7 @@ function SignupPage() {
     else if (Number(values.age) < 13 || Number(values.age) > 120)
       next.age = 'Age needs to be between 13 and 120.';
     if (!values.occupation) next.occupation = 'Pick what you do right now.';
-    else if (values.occupation === 'other' && !values.other.trim())
+    else if (values.occupation === 'Other' && !values.other.trim())
       next.other = 'Tell us what you do — one line is fine.';
     return next;
   }
@@ -126,7 +126,7 @@ function SignupPage() {
     //     lastName: values.lastName,
     //     age: Number(values.age),
     //     school: values.school || null,
-    //     occupation: values.occupation === 'other' ? values.other : values.occupation,
+    //     occupation: values.occupation === 'Other' ? values.other : values.occupation,
     //   });
     //
     // On success navigate('/home'); on error map the message to a
@@ -341,7 +341,7 @@ function SignupPage() {
             {renderError('occupation')}
           </div>
 
-          {values.occupation === 'other' && (
+          {values.occupation === 'Other' && (
             <div className="au-group">
               <label className="au-label" htmlFor={id('other')}>
                 Others — tell us
