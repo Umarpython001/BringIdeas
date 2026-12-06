@@ -27,6 +27,12 @@ def check_db_connection(db: Session = Depends(get_db)):
     try:
         # Execute a lightweight ping query (SELECT 1)
         result = db.execute(text("SELECT 1")).scalar()
+
+        return {
+            "status": "success",
+            "message": "Successfully connected to Supabase PostgreSQL!",
+            "ping_result": result  # Should return 1
+        }
         
         
     except Exception as e:
@@ -35,10 +41,3 @@ def check_db_connection(db: Session = Depends(get_db)):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Database connection failed: {str(e)}"
         )
-
-    finally:
-        return {
-            "status": "success",
-            "message": "Successfully connected to Supabase PostgreSQL!",
-            "ping_result": result  # Should return 1
-        }

@@ -1,6 +1,11 @@
 FROM python:3.14.3
 
-WORKDIR .
+WORKDIR /app
+
+
+# Prevent Python from writing .pyc files
+ENV PYTHONDONTWRITEBYTECODE=1
+
 
 COPY requirements.txt .
 
@@ -11,4 +16,5 @@ COPY . .
 
 EXPOSE 5000
 
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5000"]
+# Still in development, so we use uvicorn with --reload for hot-reloading
+CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5000", "--reload"]

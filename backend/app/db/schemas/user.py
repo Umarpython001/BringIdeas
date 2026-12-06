@@ -38,7 +38,10 @@ class UserTable(Base):
             name="ck_profiles_age_range",
         ),
         CheckConstraint(
-            "char_length(trim(university)) >= 5",
+            """
+            university IS NULL
+            OR char_length(trim(university)) >= 5
+            """,
             name="ck_profiles_university_length",
         ),
         CheckConstraint(
