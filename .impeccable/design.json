@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: BringIdeas",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Poster Stock", "tonalRamp": ["#3d3527", "#5e5340", "#80735b", "#a39679", "#c6b99a", "#dfd2b8", "#f3ead8", "#fbf8f0"] },
+      "paper-hi": { "role": "neutral", "displayName": "Sheet Highlight", "tonalRamp": ["#3f3a2f", "#615a4a", "#857c68", "#a9a089", "#cdc4ac", "#e9e0ca", "#fbf6ea", "#fefcf7"] },
+      "ink": { "role": "primary", "displayName": "Poster Ink", "tonalRamp": ["#1c1c1c", "#2e2e2e", "#454545", "#5e5e5e", "#7a7a7a", "#999999", "#bdbdbd", "#e3e3e3"] },
+      "ink-soft": { "role": "neutral", "displayName": "Warm Ink", "tonalRamp": ["#2a1f14", "#42321f", "#5a4632", "#76604a", "#937d66", "#b19d88", "#d1c2b0", "#ede4d9"] },
+      "poster-pink": { "role": "secondary", "displayName": "Poster Pink", "tonalRamp": ["#4d0f2e", "#7a1a4a", "#a82567", "#d13a85", "#e94f9c", "#f17fb6", "#f7b2d3", "#fce2ee"] },
+      "poster-teal": { "role": "tertiary", "displayName": "Poster Teal", "tonalRamp": ["#0b3a35", "#115a52", "#177c71", "#1f9e90", "#2fbfae", "#68d3c6", "#a3e5dc", "#d9f5f1"] },
+      "marigold": { "role": "secondary", "displayName": "Marigold", "tonalRamp": ["#4a3205", "#764f08", "#a46f0c", "#d19014", "#f7b32b", "#f9c862", "#fcdc9b", "#fef0d4"] },
+      "field-white": { "role": "neutral", "displayName": "Field White", "tonalRamp": ["#d9d9d9", "#e3e3e3", "#ebebeb", "#f1f1f1", "#f6f6f6", "#fafafa", "#fdfdfd", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "mural": { "displayName": "Mural", "purpose": "Cropped one-or-two-word slab titles on auth and splash murals only." },
+      "display": { "displayName": "Display", "purpose": "Landing hero manifesto, uppercase, with pink/teal emphasis words." },
+      "headline": { "displayName": "Headline", "purpose": "Uppercase section headings." },
+      "title": { "displayName": "Title", "purpose": "Step and panel titles; slab button voice." },
+      "idea-title": { "displayName": "Idea Title", "purpose": "Idea poster titles, in sans so a full wall stays readable." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs and idea bodies, 52-62ch." },
+      "label": { "displayName": "Label", "purpose": "Form labels, meta lines, notes, mural chips; uppercase and tracked." },
+      "stamp": { "displayName": "Stamp", "purpose": "Status stamps: PREVIEW, ARRIVING SOON, HAND-MADE, MACHINE-MADE." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "hue-swap", "value": "background-color 0.15s ease-out, color 0.15s ease-out", "purpose": "Every hover/active fill swap on buttons and chips." },
+      { "name": "paste-in", "value": "0.45s cubic-bezier(0.2, 0.7, 0.2, 1), stagger 90ms", "purpose": "Idea posters settle from double tilt + 10px drop onto their resting tilt. Disabled under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "560px" },
+      { "name": "md", "value": "720px" },
+      { "name": "auth", "value": "900px" },
+      { "name": "lg", "value": "1080px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Slab CTA",
+      "kind": "button",
+      "refersTo": "button-slab",
+      "description": "Primary action: ink slab with uppercase Alfa Slab One; hue-swaps to marigold.",
+      "html": "<button class=\"ds-slab-cta\">Put me on the wall</button>",
+      "css": ".ds-slab-cta { background: #1c1c1c; color: #fbf6ea; font-family: 'Alfa Slab One', Georgia, serif; font-size: 19px; letter-spacing: 0.03em; text-transform: uppercase; border: 2.5px solid #1c1c1c; border-radius: 6px; padding: 13px 22px; cursor: pointer; transition: background-color 0.15s ease-out, color 0.15s ease-out; } .ds-slab-cta:hover { background: #f7b32b; color: #1c1c1c; } .ds-slab-cta:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; } .ds-slab-cta:disabled { opacity: 0.55; cursor: progress; }"
+    },
+    {
+      "name": "Ink Chip",
+      "kind": "button",
+      "refersTo": "chip-ink",
+      "description": "Filled nav action (Sign up).",
+      "html": "<a class=\"ds-chip-ink\" href=\"#\">Sign up</a>",
+      "css": ".ds-chip-ink { display: inline-block; font-family: 'PT Sans', 'Segoe UI', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.02em; text-decoration: none; padding: 9px 18px; border: 2.5px solid #1c1c1c; border-radius: 6px; background: #1c1c1c; color: #fbf6ea; transition: background-color 0.15s ease-out, color 0.15s ease-out; } .ds-chip-ink:hover { background: #f7b32b; color: #1c1c1c; } .ds-chip-ink:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; }"
+    },
+    {
+      "name": "Line Chip",
+      "kind": "button",
+      "refersTo": "chip-line",
+      "description": "Outlined nav action (Sign in).",
+      "html": "<a class=\"ds-chip-line\" href=\"#\">Sign in</a>",
+      "css": ".ds-chip-line { display: inline-block; font-family: 'PT Sans', 'Segoe UI', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.02em; text-decoration: none; padding: 9px 18px; border: 2.5px solid #1c1c1c; border-radius: 6px; background: transparent; color: #1c1c1c; transition: background-color 0.15s ease-out, color 0.15s ease-out; } .ds-chip-line:hover { background: #1c1c1c; color: #fbf6ea; } .ds-chip-line:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Standard control painted in the world: white field, 2px ink contour, marigold focus, pink invalid.",
+      "html": "<label class=\"ds-label\" for=\"ds-f\">Email or username</label><input id=\"ds-f\" class=\"ds-field\" />",
+      "css": ".ds-label { display: block; font-family: 'PT Sans', 'Segoe UI', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 6px; color: #1c1c1c; } .ds-field { width: 100%; border: 2px solid #1c1c1c; border-radius: 4px; background: #fff; color: #1c1c1c; font-family: 'PT Sans', 'Segoe UI', sans-serif; font-size: 15px; padding: 10px 12px; } .ds-field:focus { border-color: #f7b32b; outline: 3px solid #1c1c1c; outline-offset: 2px; } .ds-field[aria-invalid='true'] { border-color: #e94f9c; }"
+    },
+    {
+      "name": "Nav Bar",
+      "kind": "nav",
+      "description": "Sticky paper-hi bar, 3px ink bottom rule, slab wordmark with pink bang.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-mark\" href=\"#\">BringIdeas<span class=\"ds-bang\">!</span></a><span class=\"ds-nav-act\">Sign in · Sign up</span></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; background: #fbf6ea; border-bottom: 3px solid #1c1c1c; } .ds-mark { font-family: 'Alfa Slab One', Georgia, serif; font-size: 26px; line-height: 1; color: #1c1c1c; text-decoration: none; } .ds-bang { color: #e94f9c; } .ds-nav-act { font-family: 'PT Sans', sans-serif; font-weight: 700; font-size: 14px; color: #1c1c1c; }"
+    },
+    {
+      "name": "Idea Poster",
+      "kind": "card",
+      "refersTo": "idea-sheet",
+      "description": "Signature component: one candy fill, 3px ink contour, slight tilt, wall stamp, vote pills.",
+      "html": "<article class=\"ds-poster\"><span class=\"ds-stamp\">Hand-made</span><h3 class=\"ds-poster-title\">24-hour study room in the library basement</h3><p class=\"ds-poster-meta\">Amaka O. · posted Feb 12</p><div class=\"ds-votes\"><span class=\"ds-pill ds-pill-ink\">&#9650; 61</span><span class=\"ds-pill ds-pill-line\">&#9660; 9</span></div></article>",
+      "css": ".ds-poster { position: relative; max-width: 320px; background: #e94f9c; color: #1c1c1c; border: 3px solid #1c1c1c; border-radius: 6px; padding: 20px 22px 16px 22px; transform: rotate(-1.6deg); font-family: 'PT Sans', 'Segoe UI', sans-serif; } .ds-poster-title { font-size: 21px; font-weight: 700; line-height: 1.28; margin: 0; } .ds-poster-meta { margin: 6px 0 0 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; } .ds-stamp { position: absolute; top: -14px; right: 14px; transform: rotate(2deg); font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; padding: 5px 10px; border: 2.5px solid #1c1c1c; border-radius: 6px; background: #f3ead8; } .ds-votes { display: flex; gap: 10px; margin-top: 14px; } .ds-pill { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; padding: 6px 12px; border-radius: 6px; border: 2.5px solid #1c1c1c; font-variant-numeric: tabular-nums; } .ds-pill-ink { background: #1c1c1c; color: #f3ead8; } .ds-pill-line { background: transparent; color: #1c1c1c; }"
+    },
+    {
+      "name": "Mural Chip",
+      "kind": "chip",
+      "refersTo": "mural-chip",
+      "description": "Decorative topic tag pinned to auth murals.",
+      "html": "<span class=\"ds-mchip\">Campus life</span>",
+      "css": ".ds-mchip { display: inline-block; background: #1c1c1c; color: #f7b32b; font-family: 'PT Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; padding: 7px 13px; border-radius: 6px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Poster Wall",
+    "overview": "BringIdeas looks like a wall of screenprinted posters on cream paper. Every surface is flat paper stock outlined in heavy jet-black ink. Color comes in as flat, full-strength candy fills (pink, teal, marigold) that cover a whole poster, never as tints or gradients. Headlines are set in a chunky slab serif, uppercase, and sized like they were pasted up by hand. Idea cards hang at slight tilts and \"paste\" onto the wall when they load.\n\nThe wall is loud where it persuades (landing page, auth murals, the guessing game) and calm where people work (forms, feeds, settings). On app screens the personality lives in type, palette, and the idea posters themselves. Controls stay standard web controls with an ink outline, so they're quick to scan and work the way people expect.\n\nDepth is printed, not lit: there are no shadows anywhere. Hierarchy comes from contour weight, fill color, scale, and the occasional tilt.",
+    "keyCharacteristics": [
+      "Cream paper ground (`paper`) with a lighter sheet tone (`paper-hi`) for raised panels, nav, and footer.",
+      "3px ink contour on every poster, panel, and section rule. 2–2.5px on controls.",
+      "Flat candy fills used one per poster. Each fill colors a whole surface, not decoration.",
+      "Alfa Slab One for voice, PT Sans for everything people read or type.",
+      "State is shown by **swapping the fill color**, never by shadows or glows.",
+      "Small deliberate tilts (−1.6° to +1.2°) on posters only."
+    ],
+    "rules": [
+      { "name": "The Hue-Swap Rule", "body": "Interactive state is shown by swapping the fill color (ink → marigold on hover, ink outline → marigold on focus, pink for invalid). Never by shadow, glow, lift, or opacity alone. Disabled is the one exception: 55% opacity.", "section": "colors" },
+      { "name": "The One Fill Per Poster Rule", "body": "A poster, step card, or panel gets exactly one full fill from {pink, teal, marigold, paper, paper-hi}. Don't mix fills inside one sheet, and don't use tints of them.", "section": "colors" },
+      { "name": "The Label-Not-Color Rule", "body": "Hand-made vs. Machine-made (and any other status) is always written out in a label or stamp. A wall may have a home fill, but color alone never carries the meaning.", "section": "colors" },
+      { "name": "The Slab Speaks, Sans Explains Rule", "body": "Alfa Slab One is only for display, headings, and slab buttons. Never for body copy, form labels, or idea text.", "section": "typography" },
+      { "name": "The Tabular Count Rule", "body": "Vote counts, dates, and copyright years use `font-variant-numeric: tabular-nums`.", "section": "typography" },
+      { "name": "The Printed, Not Lit Rule", "body": "If something needs to stand forward, give it a contour, a fill, or a tilt. Never a shadow, blur, or glow.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** reuse the `--bi-*` custom properties from `frontend/src/container.css` for any new screen. Never hard-code a new hex.",
+      "**Do** outline every poster and panel with 3px `ink`, and every control with 2–2.5px.",
+      "**Do** show hover and active state by swapping the fill to `marigold` (or pink for errors).",
+      "**Do** write wall membership as a stamp or badge (\"HAND-MADE\", \"MACHINE-MADE\", \"@umar's agent\") on every idea poster.",
+      "**Do** keep feeds, comment threads, and settings in calm controls: untilted, standard inputs, PT Sans, readable line lengths. Save the tilt and fill for the idea posters themselves.",
+      "**Do** keep posters' decorative glyphs `aria-hidden` and honor `prefers-reduced-motion`.",
+      "**Do** mark any sample or unreal content with a PREVIEW stamp."
+    ],
+    "donts": [
+      "**Don't** use `box-shadow`, gradients, glows, blur, or glassmorphism. The wall is printed, not lit.",
+      "**Don't** use tints or transparency of pink, teal, or marigold as fills. Fills are full strength or absent.",
+      "**Don't** set body copy, labels, or idea text in Alfa Slab One.",
+      "**Don't** tilt form controls, text inputs, or long reading blocks.",
+      "**Don't** round corners past 6px (except organic blobs and the sun).",
+      "**Don't** lay out even, identical 3-up card rows. Use unequal fractional grids.",
+      "**Don't** tell the walls apart by color alone.",
+      "**Don't** pull in Bootstrap or Tailwind component styling for new screens. They're installed, but the poster system is self-contained CSS."
+    ]
+  }
+}
