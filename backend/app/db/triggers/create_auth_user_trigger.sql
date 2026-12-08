@@ -23,12 +23,15 @@ BEGIN
             NEW.raw_user_meta_data ->> 'last_name', 
             NEW.raw_user_meta_data ->> 'username', 
             NEW.email, 
-            NULLIF(NEW.raw_user_meta_data ->> 'age', '')::integer,            
-            NEW.raw_user_meta_data ->> 'university', 
+            NULLIF(NEW.raw_user_meta_data ->> 'age', '')::integer,
+
             NULLIF(
-                NEW.raw_user_meta_data ->> 'occupation', 
+                TRIM(NEW.raw_user_meta_data ->> 'university'),
                 ''
-                )::public.occupation_enum,
+            ),
+
+            (NEW.raw_user_meta_data ->> 'occupation')::public.occupation_enum,
+            
             NEW.raw_user_meta_data ->> 'occupation_other', 
             NEW.created_at, 
             NEW.updated_at);
