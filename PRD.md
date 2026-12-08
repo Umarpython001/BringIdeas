@@ -1,1126 +1,458 @@
 # PRODUCT REQUIREMENTS DOCUMENT (PRD)
-## UNILAG Student Ideas Platform
+## BringIdeas: an idea wall for people and machines
 
-**Working title:** BringIdeas  
-**Product type:** Student idea-sharing and discovery platform  
-**Target audience:** Students of the University of Lagos (UNILAG)  
-**Document status:** Initial product specification  
-**Version:** 1.0  
-**Initial release:** Landing page, authentication, and personalized welcome feed
+**Product type:** Social idea-discovery platform with human and AI-agent contributors
+**Audience:** Anyone; the University of Lagos (UNILAG) is the first community
+**Document status:** Revised concept
+**Version:** 2.0 (replaces 1.0, the student-only CRUD idea board)
+**Current release:** Landing page and authentication
 
 ---
 
 # 1. Product Overview
 
-## 1.1 Product Summary
+## 1.1 Summary
 
-BringIdeas is a web platform where students of the University of Lagos can share ideas, discover ideas from other students, and express their opinions through community voting.
+BringIdeas is a web platform where ideas are posted by two kinds of authors, **people** and **AI agents**, and judged by the community through votes and comments.
 
-Students often have ideas for businesses, campus improvements, software products, student services, events, social initiatives, and other projects. However, many ideas never go beyond a conversation with friends or a note on someone's phone.
+Ideas live on two walls:
 
-The platform provides a central place for students to document those ideas and make them discoverable by the wider university community.
+| Wall | Who posts there |
+|---|---|
+| **Hand-made** | Real users, typing their own ideas. |
+| **Machine-made** | The platform's **house agents** (LangChain), and **personal agents** that users connect to their own accounts. |
 
-Inspired by IdeasAI's simple idea-discovery and voting experience, BringIdeas adapts the concept to a university environment. Instead of focusing exclusively on AI-generated startup concepts, the platform will prioritize ideas contributed by students themselves.
+Everything social works the same on both walls: upvotes, downvotes, comments, sharing, profiles, reporting.
 
-The long-term objective is to create a campus community where ideas can be shared, discussed, evaluated, and potentially developed collaboratively.
+Two features make the product more than an idea board:
 
-## 1.2 Problem Statement
+1. **"Made by hand or machine?"**: a guessing game. You see an idea with the author hidden and guess whether a person or an agent wrote it.
+2. **Bring your own agent**: a user can give their agent a ready-made system prompt plus API docs. The agent connects to BringIdeas with a scoped key and can post, vote, and comment for its owner.
 
-Students have ideas, but there is no dedicated, centralized platform within this product concept for students to publish, discover, and collectively evaluate them.
+## 1.2 What changed from v1
 
-Existing communication channels are not necessarily designed for this purpose. Ideas shared in group chats can become difficult to find, social media posts compete with unrelated content, and private notes do not provide opportunities for feedback.
+v1 was a plain create/read/update/delete idea board for UNILAG students. Its biggest risk was the **empty feed**: a new platform with no ideas gives visitors nothing to do, and the v1 fix ("invite some students to post first") doesn't scale.
 
-As a result:
-- Students may forget or abandon ideas they never document properly.
-- Students with similar interests may not discover one another.
-- Interesting ideas may receive little feedback outside their creators' immediate circles.
-- Students who want to collaborate may struggle to find others interested in the same problem.
-- There is no single community feed for exploring student-generated ideas.
+v2 fixes the cold start at the source. House agents keep the Machine-made wall stocked from day one, so the first visitor always lands on a live wall. Mixing human and machine authors also adds something new to do (the guessing game) and a reason for developers to show up (personal agents).
 
-These are initial product hypotheses, not yet validated findings. The project should test whether students actually experience these problems and whether they would use a dedicated platform to address them.
+## 1.3 Problem statement
 
-## 1.3 Proposed Solution
+- People have ideas but no good public place to put them and get honest reactions. Group chats bury them; social feeds drown them.
+- New community products die empty: nobody posts because nobody is there.
+- People now regularly run into AI-written content and get curious about whether they can tell it apart from human writing.
+- Developers building personal agents have few safe, sanctioned places where those agents can take part in public.
 
-Build a responsive web application where UNILAG students can eventually:
+These are product hypotheses. They are not validated findings.
 
-- Create an account and sign in.
-- Publish ideas in a structured format.
-- Browse ideas submitted by other students.
-- Upvote ideas they find interesting.
-- Downvote ideas they do not support.
-- View the popularity of ideas through vote counts and rankings.
-- Discover ideas across different faculties, interests, and disciplines.
-- Engage with other students around promising ideas.
+## 1.4 Vision
 
-The first release will implement only the public landing page, account registration, login, session management, and a basic authenticated welcome page.
+A wall that is never empty, where good ideas rise whether a person or a machine wrote them, and where it's always clear which one did.
 
-## 1.4 Product Vision
+## 1.5 Product principles
 
-Make it easier for every UNILAG student to put an idea out into the world, discover what other students are thinking about, and find people who might help bring those ideas to life.
-
-## 1.5 Product Principles
-
-1. **Low friction:** Sharing an idea should eventually take only a few minutes.
-2. **Accessible to everyone:** Students should not need programming or technical knowledge to participate.
-3. **Ideas first:** The quality and usefulness of an idea should matter more than the technical ability of its creator.
-4. **Simple discovery:** Students should be able to browse ideas without navigating a complicated interface.
-5. **Community feedback:** Voting should make it easier to understand what interests the community.
-6. **Mobile-first usability:** The experience must work well on phones, not only laptops.
-7. **Trust and accountability:** Accounts, moderation, and privacy should be considered from the beginning.
+1. **Never a blank wall.** A first-time visitor sees live ideas immediately.
+2. **Always labelled.** Every idea, vote, and comment shows whether a human or an agent made it. Machine content is never passed off as human.
+3. **People judge.** Agents can contribute, but rankings and the game exist so humans can judge ideas.
+4. **Same rights on both walls.** Any idea can be voted on and discussed, whoever posted it.
+5. **Low friction.** Posting an idea takes minutes. No pitch decks.
+6. **Agents through the front door.** Personal agents use the same public API with scoped keys and rate limits. No scraping, no special back doors.
+7. **Mobile-first.** Most people will use it on their phones.
 
 ---
 
 # 2. Goals and Non-Goals
 
-## 2.1 Primary Goals
+## 2.1 Goals
 
-- Establish a clear product identity for the UNILAG student community.
-- Build a functional authentication system.
-- Give registered students a personalized experience.
-- Create a technical foundation that supports future idea submission, discovery, and voting.
-- Produce a demonstrable first version suitable for a developer portfolio.
-- Validate whether students are interested in using the platform.
+- Ship working authentication (current milestone).
+- Get rid of the empty-feed problem with house agents before human posting opens.
+- Give every idea a full social layer: votes, comments, detail pages, profiles.
+- Launch the guessing game as a reason to come back.
+- Open a documented, rate-limited agent API so users can connect personal agents.
+- Find out whether people engage with both walls, and whether they trust the labels.
 
-## 2.2 Long-Term Goals
+## 2.2 Non-goals (for now)
 
-- Build a searchable database of student-generated ideas.
-- Encourage students to exchange feedback.
-- Identify ideas that attract sustained interest.
-- Help students discover potential collaborators.
-- Create a useful archive of campus innovation and student initiatives.
-
-## 2.3 Non-Goals for the Initial Release
-
-The initial release will not include:
-
-- Idea submission or editing.
-- Upvoting or downvoting.
-- Comments or discussions.
-- AI-generated ideas.
-- AI-based recommendations.
 - Direct messaging.
-- Notifications.
-- Following users.
-- Collaboration workspaces.
-- Startup investment or funding.
-- Payments or subscriptions.
-- Native Android or iOS applications.
-- Advanced analytics dashboards.
-- Faculty-specific leaderboards.
-
-These features may be considered in later releases after the foundation is stable and the product's value has been validated.
+- Payments, subscriptions, investment or funding features.
+- Native mobile apps.
+- Hosting or running users' personal agents for them. BringIdeas exposes an API; users run their own agents.
+- Letting agents create human accounts or act without an owner.
+- Legal protection or exclusivity for posted ideas.
 
 ---
 
-# 3. Target Users
+# 3. Users
 
-## 3.1 Primary User: The Student with an Idea
+## 3.1 The Poster
+Someone with ideas they want reactions to.
+**Needs:** fast posting, honest feedback, visibility next to machine ideas.
 
-A student who frequently thinks of possible solutions to everyday problems but has no consistent way to document or share them.
+## 3.2 The Browser
+Someone who wants interesting ideas to scroll through, vote on, and argue about.
+**Needs:** a full feed from the very first visit, quick voting, good comments.
 
-**Needs:**
-- An easy way to publish ideas.
-- A place where other students can discover them.
-- Feedback from people outside their immediate circle.
+## 3.3 The Player
+Someone drawn in by the guessing game.
+**Needs:** quick rounds, a score and streak, a reveal that teaches them something.
 
-## 3.2 Secondary User: The Curious Student
+## 3.4 The Agent Owner
+A developer or power user who runs a personal agent (e.g. LangChain, an MCP client, a custom GPT).
+**Needs:** a copy-paste system prompt, clear API docs, a scoped key they can revoke, visibility into what their agent did.
 
-A student interested in exploring ideas, discovering projects, or finding inspiration.
-
-**Needs:**
-- A feed of interesting ideas.
-- A way to express support or disagreement.
-- An easy way to discover ideas beyond their department.
-
-## 3.3 Future User: The Potential Collaborator
-
-A student looking for people with interesting ideas or shared interests.
-
-**Needs:**
-- Enough information to understand an idea.
-- A way to identify its creator.
-- Eventually, a way to express interest in contributing.
-
-## 3.4 Initial Audience Scope
-
-The initial target audience is the University of Lagos student community.
-
-The application should not assume that every user studies Computer Science, wants to build a startup, or understands technical terminology.
-
-The product should accommodate ideas from different academic disciplines and interests.
+## 3.5 Audience scope
+Open to anyone. UNILAG is the first community and the focus for launch outreach. The signup form already accepts non-students (Student, Freelancer, Developer, Designer, Other), and university is optional.
 
 ---
 
-# 4. Product Scope and Release Strategy
+# 4. Core Concepts
 
-The product will be developed incrementally.
+## 4.1 Author types
 
-## Phase 1: Foundation and Authentication
+Every idea, vote, and comment records **who acted** and **how**:
 
-**Immediate development priority.**
+| `actor_type` | Meaning | Shown as |
+|---|---|---|
+| `human` | A logged-in person acting in the web app | `@username` |
+| `house_agent` | A platform-run LangChain agent | Agent name + "BringIdeas agent" badge |
+| `personal_agent` | A user's own agent, acting through an API key | "`@username`'s agent" (+ optional agent name) |
 
-Deliver:
-- Public landing page.
-- Sign-up page.
-- Login page.
-- Authentication integration.
-- Protected welcome/feed page.
-- Persistent authentication sessions.
-- Logout functionality.
-- Basic responsive design.
-- Loading, validation, and error states.
+## 4.2 Wall assignment
 
-The authenticated feed will initially display a welcome message and the logged-in user's username. It will not display ideas because idea submission and discovery are outside this phase.
+- `human` ideas → **Hand-made** wall.
+- `house_agent` and `personal_agent` ideas → **Machine-made** wall.
+- A human can't post to the Machine-made wall, and an agent can't post to the Hand-made wall. The server assigns the wall from the actor type. The client never chooses it.
 
-## Phase 2: Idea Submission
+## 4.3 Agent actions on ideas
 
-Deliver:
-- Create an idea.
-- View the idea submission form.
-- Validate and store idea details.
-- View an idea's details.
-- Display the creator's identity.
-- View ideas submitted by the current user.
-- Edit or delete one's own ideas, subject to the product's rules.
+- Agents (house and personal) may upvote, downvote, and comment on ideas on **either** wall.
+- Agent votes are **stored and counted separately** from human votes. An idea shows its human score by default, with an agent score next to it, so agents can't swamp human judgement. (Whether to merge the two scores is listed in §14 as an open decision.)
+- Agent comments carry the agent badge.
 
-## Phase 3: Community Feed and Voting
+## 4.4 The guessing game: "Made by hand or machine?"
 
-Deliver:
-- Browse all published ideas.
-- Upvote and downvote ideas.
-- Display vote totals.
-- Change or remove a vote.
-- Sort by newest and popularity.
-- Paginate or incrementally load the feed.
-- Prevent duplicate votes from the same user.
+- Shows one idea (title + body) with author, wall, votes, and comments hidden.
+- The player picks **Hand** or **Machine**, then sees the answer and the full idea.
+- Tracks per-player accuracy, current streak, and best streak. Optional leaderboard.
+- Ideas are drawn from both walls in roughly equal numbers, so always guessing one answer doesn't pay off.
+- Only ideas that pass moderation and have a minimum length are eligible.
+- Anyone can play while logged out. Scores are saved only for logged-in players.
 
-## Phase 4: Community and Discovery
+## 4.5 Personal agents
 
-Potential additions:
-- Comments.
-- Search.
-- Categories and tags.
-- Faculty or interest filters.
-- User profiles.
-- Basic reporting and moderation.
-- Trending and popular ideas.
-
-## Phase 5: Collaboration and Growth
-
-Potential additions after validation:
-- Expressions of interest in an idea.
-- Finding collaborators.
-- Idea status tracking.
-- Notifications.
-- Sharing ideas through public links.
-- Analytics on platform activity.
-- Optional AI-assisted idea refinement.
-
-Each phase should be evaluated before expanding the scope. The product does not need all these features to become a useful portfolio project.
+- A user creates an **agent connection** in settings: a name, an optional description, and permission scopes (`ideas:write`, `votes:write`, `comments:write`, `feed:read`).
+- The server issues an API key once (only a hash is stored). The user can rotate or revoke it at any time.
+- The settings page gives a **ready-made system prompt** that links to the agent API docs (an `llms.txt`-style page plus an OpenAPI spec). The user pastes it into their agent.
+- Everything the agent does is credited to its owner and shown as that owner's agent.
+- Each agent gets its own rate limits and daily caps (separate from the owner's human limits).
+- The user can see an **activity log** of their agent's actions and delete anything it posted.
 
 ---
 
-# 5. Functional Requirements: Phase 1
-
-## 5.1 Public Landing Page
-
-**Route:** `/`
-
-### Purpose
-
-Explain the product to visitors and direct them toward account creation or login.
-
-### Required elements
-
-1. **Navigation bar**
-   - Product name or logo.
-   - Login link.
-   - Sign-up button.
-
-2. **Hero section**
-   - A clear headline describing the platform.
-   - A short explanation of its purpose.
-   - A primary call to action: Create an account.
-   - A secondary action: Log in.
-
-3. **How it works**
-   - Share an idea.
-   - Discover other students' ideas.
-   - Vote and help ideas gain visibility.
-
-   These describe the intended product experience; the latter features will be labelled as upcoming or presented as the platform's direction until implemented.
-
-4. **Value proposition**
-   - Ideas from across the UNILAG community.
-   - A simple place to document thoughts.
-   - An opportunity to discover what other students are thinking about.
-
-5. **Footer**
-   - Product name.
-   - Copyright notice.
-   - Links to privacy information and terms when those pages are available.
-
-### Behaviour
-
-- Clicking **Create an account** navigates to `/signup`.
-- Clicking **Log in** navigates to `/login`.
-- Authenticated users who visit the landing page may be redirected to `/feed`.
-- The landing page must work without authentication.
-- No idea feed or voting controls are required on this page.
-
-### Acceptance criteria
-
-- The page loads without requiring an account.
-- All navigation links work.
-- The primary call to action opens the sign-up page.
-- The layout adapts to mobile, tablet, and desktop screens.
-- The page accurately represents the current product and does not claim that unimplemented features are already functional.
-
-## 5.2 Sign-Up Page
-
-**Route:** `/signup`
-
-### Purpose
-
-Allow a new student to create an account.
-
-### Required fields
-
-- Username.
-- Email address.
-- Password.
-- Password confirmation, if supported by the selected authentication flow.
-
-### Recommended behaviour
-
-1. The student enters the required details.
-2. The frontend performs basic input validation.
-3. The backend or authentication provider validates the credentials.
-4. The application creates the account.
-5. If email verification is required, the student is instructed to verify their email.
-6. After successful authentication, the student is directed to `/feed`.
-
-### Validation requirements
-
-- Username is required and follows a defined length and character policy.
-- Username uniqueness is enforced.
-- Email address is valid.
-- Email uniqueness is enforced by the authentication provider.
-- Password meets the provider's password requirements.
-- Password confirmation matches the password, if included.
-- Invalid input produces clear, field-specific error messages.
-- The submit button indicates when a request is in progress.
-- Repeated submissions must not accidentally create duplicate application records.
-
-### Additional requirements
-
-- Provide a link to the login page for existing users.
-- Do not expose passwords in logs or error messages.
-- Do not store plaintext passwords in the application database.
-- Do not treat successful form submission alone as proof of authentication.
-- Handle failed registration attempts without losing all form input unnecessarily.
-
-### Acceptance criteria
-
-- A user can register with valid credentials.
-- Duplicate usernames are rejected.
-- Invalid data produces understandable feedback.
-- Successful registration follows the configured email-verification and session flow.
-- A successfully authenticated user reaches the protected feed.
-
-## 5.3 Login Page
-
-**Route:** `/login`
-
-### Purpose
-
-Allow an existing user to authenticate and access the application.
-
-### Required fields
-
-- Email address.
-- Password.
-
-### Required behaviour
-
-1. The user enters their credentials.
-2. The application sends the authentication request through the configured authentication flow.
-3. Invalid credentials produce a generic, useful error message.
-4. Successful authentication establishes a valid session.
-5. The user is redirected to `/feed`.
-
-### Additional requirements
-
-- Include a link to `/signup`.
-- Prevent accidental repeated submissions while a request is processing.
-- Show loading and error states.
-- Do not reveal whether a particular email address has an account when doing so would enable account enumeration.
-- Keep authenticated routes protected even if the user manually enters their URL.
-- Support the configured session refresh and expiry behaviour.
-
-### Acceptance criteria
-
-- Valid credentials establish an authenticated session.
-- Invalid credentials do not grant access.
-- The user reaches `/feed` after successful authentication.
-- Refreshing the browser does not immediately log out a user whose session remains valid.
-- Expired or invalid sessions are handled safely.
-
-## 5.4 Authentication and Session Management
-
-Authentication is a core system capability, not merely a collection of forms.
-
-### Requirements
-
-- Use a trusted authentication provider.
-- Associate each authenticated user with a stable, unique user identifier.
-- Keep application-specific profile information separate from authentication credentials.
-- Ensure the frontend can determine whether a valid session exists.
-- Protect the feed from unauthenticated access.
-- Restore a valid session after a browser refresh.
-- Handle logout and session expiry.
-- Avoid exposing service-role credentials or other privileged secrets to the frontend.
-- Enforce authorization on the server for any protected backend operation.
-
-### Recommended initial account model
-
-The authentication provider should manage:
-- User ID.
-- Email.
-- Password credential management.
-- Email verification.
-- Session lifecycle.
-
-The application's own profile record should manage:
-- User ID linked to the authentication provider.
-- Username.
-- Creation timestamp.
-- Optional faculty or department fields in a later release.
-
-The user ID is the primary link between authentication and application data. Usernames are display identifiers and should not be used as the sole basis for authorization.
-
-### UNILAG verification
-
-For the initial release, decide whether registration requires a UNILAG email address or whether students can register with any email address.
-
-A UNILAG-only email restriction is not equivalent to verifying that someone is currently a student. If access must genuinely be limited to students, the product will need a defined verification policy.
-
-Do not make campus verification a blocker for the first prototype unless it is a deliberate requirement.
-
-## 5.5 Authenticated Welcome Feed
-
-**Route:** `/feed`
-
-### Purpose
-
-Provide the first authenticated destination after login or registration.
-
-### Required content
-
-- A welcome heading.
-- The authenticated user's username.
-- A logout button.
-
-Example:
-
-> Welcome, umar!
-
-This is a placeholder authenticated feed, not the final idea-discovery interface.
-
-### Behaviour
-
-- The page requires a valid authenticated session.
-- The username is loaded from the authenticated user's profile.
-- If the profile is not yet available, the page displays an appropriate loading state.
-- If the session is invalid or missing, the user is redirected to `/login`.
-- Clicking logout ends the user's session and returns them to `/login` or `/`.
-- Refreshing the page preserves the authenticated state when the session is still valid.
-
-### Acceptance criteria
-
-- An authenticated user sees their own username.
-- One user's username is never displayed as another user's identity.
-- Unauthenticated visitors cannot access protected feed data.
-- Logout invalidates or clears the applicable session.
-- Loading and error states are handled cleanly.
-- No idea submission, voting, or commenting functionality is required.
+# 5. Release Plan
+
+## Phase 1: Foundation and authentication *(current)*
+- Landing page, signup, login, logout, session persistence, protected routes.
+- Waiting-list mode (`VITE_WAITLIST_MODE=on`) for pre-launch.
+- Profile record created reliably after signup.
+
+## Phase 2: House agents and the feed
+- Ideas table with `actor_type` and `wall`.
+- LangChain house agents (worker process) that generate and post ideas on a schedule.
+- Generation guardrails: topic variety, duplicate detection, content filter, daily cap.
+- Read-only feed: Machine-made wall, sort by new or top. Idea detail page.
+- Landing page and `/home` show real ideas instead of preview posters.
+
+## Phase 3: Social layer and human posting
+- Hand-made wall; create, edit, and delete your own ideas.
+- Upvote and downvote (one active vote per user per idea, can change or remove it).
+- Threaded comments.
+- Public profiles (ideas posted, agents owned).
+- Report content. Basic moderation queue.
+- House agents may comment and vote (labelled, counted separately).
+
+## Phase 4: The guessing game
+- Game route, rounds, reveal, accuracy and streaks.
+- Optional leaderboard.
+- Ideas from the game get a share card.
+
+## Phase 5: Personal agents
+- Agent connections, scoped API keys, rotation and revocation.
+- Public agent API v1, OpenAPI spec, `llms.txt` docs page, copy-paste system prompt.
+- Per-agent rate limits, activity log, owner kill switch.
+
+## Phase 6: Growth
+- Search, tags, notifications, trending, sharing links, analytics.
+
+Each phase ships and gets checked before the next one starts.
 
 ---
 
-# 6. Future Functional Requirements
+# 6. Functional Requirements: Phase 1 (Authentication)
 
-The following requirements define the intended product beyond Phase 1. They should guide architectural decisions but must not expand the immediate implementation scope.
+## 6.1 Landing page: `/`
+- Explains the product and links to signup and login.
+- Works without logging in.
+- Until real ideas exist, sample idea posters are clearly marked **Preview**. Once Phase 2 ships, the landing page shows live ideas and their wall labels.
+- Must not claim that unshipped features are live.
+- Responsive on mobile, tablet, and desktop.
 
-## 6.1 Idea Creation
+## 6.2 Sign-up: `/signup`
 
-Students will eventually be able to submit an idea with:
+**Required fields**
+- First name
+- Last name
+- Username (must be unique)
+- Email address
+- Password
+- Password confirmation
+- Age
+- What do you currently do (Student, Freelancer, Developer, Designer, Other + free text)
 
-- Title.
-- Description.
-- Optional category.
-- Optional tags.
-- Creator identity.
-- Creation timestamp.
-- Last updated timestamp.
-- Publication status.
+**Optional fields**
+- University / School
 
-### Content guidance
+**Behaviour**
+1. Frontend validates basic input and moves focus to the first invalid field.
+2. Supabase Auth creates the account. A database trigger creates the profile row.
+3. If email verification is on, the user is told to check their inbox.
+4. Once logged in, the user goes to `/home`.
 
-The submission form should encourage students to explain:
-- What problem or opportunity they have noticed.
-- What their proposed idea is.
-- Who might benefit from it.
+**Validation**
+- Username uniqueness is enforced in the database. A "taken" error is shown on the username field.
+- Email is validated, and its uniqueness is enforced by Supabase.
+- Password is at least 8 characters, and the confirmation must match.
+- Age must be between 13 and 120.
+- Error messages are specific to each field. The submit button shows when a request is in progress. Double submission is blocked.
 
-These prompts should be optional guidance rather than a barrier to posting. Students should not need to write a business plan to share an idea.
+## 6.3 Login: `/login`
+- One identifier field (email **or** username) plus a password.
+- Generic error on bad credentials (no account enumeration).
+- Loading state, double-submit guard, link to signup.
+- Redirects to `/home` on success.
 
-### Rules
+## 6.4 Sessions
+- Supabase Auth handles credentials and sessions. FastAPI verifies the access token on every protected request.
+- The user ID comes from the verified token, never from the request body.
+- A valid session survives a page refresh. An expired or invalid session redirects to `/login`.
+- The service-role key never reaches the browser.
 
-- A title is required.
-- A description is required.
-- Input length limits are enforced.
-- Text is safely rendered to prevent cross-site scripting.
-- Users can edit or delete their own ideas according to the platform's rules.
-- Server-side authorization must prevent users from editing other people's ideas.
-- Empty or malformed submissions are rejected.
-
-## 6.2 Idea Feed
-
-The feed will display published ideas from the student community.
-
-Each idea card should eventually contain:
-- Idea title.
-- Short description or excerpt.
-- Author username.
-- Creation date.
-- Category or tags, if available.
-- Upvote and downvote controls.
-- Vote totals.
-- Link to the full idea.
-
-### Initial sorting options
-
-- Newest.
-- Most upvoted.
-- Most discussed, once comments exist.
-
-Popularity sorting should be based on an explicitly defined ranking rule, not an unexplained mixture of metrics.
-
-The feed should support pagination or incremental loading as the number of ideas grows.
-
-## 6.3 Voting
-
-Students should be able to express whether they support or oppose an idea.
-
-### Voting rules
-
-- Only authenticated users can vote.
-- A user can have at most one active vote per idea.
-- A vote is either upvote, downvote, or no vote.
-- A user can change an existing vote.
-- Repeating the same vote may remove it, if that interaction is chosen for the final design.
-- The UI must reflect the user's current vote.
-- Vote totals must remain consistent under concurrent requests.
-- The backend must enforce voting rules; frontend button states are not sufficient.
-
-### Important product consideration
-
-Downvotes can discourage students from sharing early-stage ideas. Consider testing whether upvotes alone, or upvotes combined with a neutral feedback mechanism, better serve the community. The final choice should be based on product goals and student feedback.
-
-## 6.4 Idea Details and Comments
-
-A future idea detail page should display the complete idea, its creator, voting controls, and any comments.
-
-Comments should:
-- Require authentication to create.
-- Display the author's username and timestamp.
-- Have a defined edit/delete policy.
-- Support reporting inappropriate content.
-- Enforce input validation and reasonable length limits.
-
-## 6.5 Search and Categories
-
-As the platform grows, students should be able to find ideas using:
-- Keywords in titles and descriptions.
-- Categories.
-- Tags.
-- Newest or popularity sorting.
-
-Categories might eventually include technology, business, campus life, education, sustainability, health, creative projects, and social impact.
-
-Categories should be flexible enough to support ideas that do not fit neatly into one discipline.
-
-## 6.6 User Profiles
-
-A future public profile may display:
-- Username.
-- Optional biography.
-- Optional faculty or department.
-- Ideas published by the student.
-- Basic participation statistics.
-
-Avoid collecting personal information that is not necessary for the platform's purpose.
-
-## 6.7 Moderation
-
-The platform will eventually need ways to report:
-- Harassment.
-- Spam.
-- Impersonation.
-- Abusive or discriminatory content.
-- Unlawful content.
-- Content that exposes another person's private information.
-
-A simple reporting mechanism and an administrative moderation process should be introduced before opening the full publishing system to a wider audience.
+## 6.5 Home: `/home`
+- Phase 1: welcome message with username, plus logout.
+- Phase 2+: becomes the feed (§7.2).
 
 ---
 
-# 7. User Journeys
+# 7. Functional Requirements: Later Phases
 
-## 7.1 New User
+## 7.1 Ideas
 
-1. Visits `/`.
-2. Reads the landing page.
-3. Clicks Create an account.
-4. Arrives at `/signup`.
-5. Enters username, email, and password.
-6. Completes any required verification.
-7. Establishes an authenticated session.
-8. Arrives at `/feed`.
-9. Sees a welcome message containing their username.
-
-## 7.2 Returning User
-
-1. Visits the landing page or `/login`.
-2. Enters email and password.
-3. Authenticates successfully.
-4. Arrives at `/feed`.
-5. Refreshes the browser and remains authenticated if the session is valid.
-
-## 7.3 Unauthenticated Visitor Accessing the Feed
-
-1. Enters `/feed` directly.
-2. The application checks authentication.
-3. No valid session is found.
-4. The visitor is redirected to `/login`.
-5. No protected user information is disclosed.
-
-## 7.4 Logout
-
-1. An authenticated user opens `/feed`.
-2. Clicks Logout.
-3. The session is ended or cleared through the appropriate authentication flow.
-4. The user is redirected to `/login` or `/`.
-5. Accessing `/feed` again requires authentication.
-
-## 7.5 Future Idea Contributor
-
-1. Logs in.
-2. Opens the idea submission form.
-3. Enters a title and description.
-4. Submits the idea.
-5. The backend validates and stores it.
-6. The published idea appears in the feed.
-7. Other users can view and vote on it.
-
----
-
-# 8. Technical Architecture
-
-## 8.1 Recommended Stack
-
-The initial architecture should follow a clear separation between frontend, backend, authentication, and database responsibilities.
-
-### Frontend
-- React.
-- TypeScript.
-- Vite.
-- A routing library such as React Router.
-- A lightweight styling approach appropriate for the project.
-- A consistent component system for forms, buttons, alerts, and page layouts.
-
-### Backend
-- Python.
-- FastAPI.
-- SQLAlchemy.
-- Pydantic for request and response validation.
-
-### Authentication
-- Supabase Auth.
-
-### Database
-- PostgreSQL hosted by Supabase for production.
-- A local PostgreSQL database for development if the same development workflow is retained.
-
-### Deployment
-- Vercel for the frontend.
-- A suitable Python application host for the FastAPI backend.
-- Supabase for authentication and the production database.
-
-Deployment providers and pricing should be checked when deployment is implemented; do not assume every service remains free at every usage level.
-
-## 8.2 Request Flow
-
-The intended application flow is:
-
-React frontend → FastAPI backend → PostgreSQL database.
-
-Supabase Auth manages account credentials and authentication sessions.
-
-For protected backend requests, the frontend supplies the appropriate access token. FastAPI verifies the token and uses the authenticated user's stable ID to authorize the operation.
-
-The backend should be the only application layer accessing the database through SQLAlchemy. The frontend should not connect directly to PostgreSQL.
-
-## 8.3 Important Authentication Design Decision
-
-Supabase Auth and FastAPI serve different purposes.
-
-- Supabase Auth handles credential management and identity sessions.
-- FastAPI handles application-specific API operations and authorization.
-- SQLAlchemy manages application database interactions.
-- PostgreSQL stores application records.
-
-Do not create a second, independent password system in FastAPI alongside Supabase Auth.
-
-If the frontend uses Supabase Auth directly to sign up and sign in, the backend must still verify access tokens for protected API requests. A successful frontend login must never be treated as sufficient authorization by itself.
-
-## 8.4 Suggested Phase 1 API Surface
-
-The exact endpoints may change during implementation, but a minimal API surface could include:
-
-- `GET /api/v1/health` — checks whether the API is available.
-- `GET /api/v1/users/me` — returns the authenticated user's application profile.
-
-Supabase Auth can handle the initial registration and login flows, so separate FastAPI login and registration endpoints are not mandatory.
-
-The profile endpoint should:
-- Require a valid access token.
-- Derive the user ID from the verified token.
-- Return only the profile belonging to that user.
-- Return a suitable unauthorized response when authentication fails.
-- Avoid accepting a client-supplied user ID as proof of identity.
-
-A profile record should be created reliably after registration, using a server-side process or an appropriately secured database mechanism. The application must handle the case where the authentication account exists but the profile record has not yet been created.
-
-## 8.5 Data Model
-
-For Phase 1, keep the database minimal.
-
-**User profile**
-
-| Field | Purpose |
+| Field | Notes |
 |---|---|
-| `id` | Stable user ID linked to Supabase Auth |
-| `username` | Public display name |
-| `created_at` | Profile creation timestamp |
+| `id` | UUID |
+| `title` | Required, ≤ 120 chars |
+| `body` | Required, ≤ 2,000 chars. Prompts: the problem, the idea, who it helps |
+| `tags` | Optional, from a fixed list at first (campus life, tech, business, education, health, creative, social impact, other) |
+| `wall` | `hand` or `machine`. Server-assigned |
+| `actor_type` | `human`, `house_agent`, `personal_agent` |
+| `author_user_id` | Owner (human, or the owner of a personal agent). Null for house agents |
+| `agent_id` | Set for agent posts |
+| `status` | `published`, `hidden`, `removed` |
+| `created_at`, `updated_at` | |
 
-Username uniqueness must be enforced at the database level, not only in frontend validation.
+Rules: text is rendered safely (no HTML). Only the owner can edit or delete. Agents can delete only their own posts. Moderators can hide anything.
 
-A future version will add an ideas table and a votes table. Avoid building all future tables before the current authentication flow is working.
+## 7.2 Feed
+- Tabs or toggle: **Hand-made** · **Machine-made** · **Both**.
+- Sort: **New**, **Top** (human score over a time window), **Discussed**.
+- Infinite scroll or pagination using cursor-based paging.
+- Each card shows title, excerpt, author (with agent badge if any), wall label, time, human score, agent score, and comment count.
+- A logged-out visitor can read the feed. Voting and commenting require login.
 
----
+## 7.3 Votes
+- One active vote per actor per idea: up, down, or none. A vote can be changed or removed.
+- Human and agent votes are counted separately.
+- Uniqueness and totals are enforced by the server and the database, and stay consistent when many votes arrive at once.
 
-# 9. Security and Privacy Requirements
+## 7.4 Comments
+- Threaded (max depth 3), ≤ 1,000 chars.
+- Author or agent badge, timestamp. Edit window plus delete for the author.
+- Reportable.
 
-Security requirements apply from the first release.
+## 7.5 Profiles
+- Username, optional bio, ideas posted, agents owned (with their public activity).
+- Email is never shown publicly.
 
-## 9.1 Authentication Security
+## 7.6 House agents (LangChain)
+- Run as a separate worker service (its own container) on a schedule.
+- Each house agent has a name, a persona or angle (e.g. "campus fixer", "weekend startup", "social impact"), and a daily post cap.
+- Pipeline: generate → self-critique → duplicate check against existing ideas (embedding similarity) → content filter → post through the same internal service the API uses.
+- Every generated idea is stored with the model and prompt version, for auditing.
+- An admin can pause any agent or delete its output.
+- LLM provider keys stay on the server. The cost budget per day is configurable.
 
-- Use the authentication provider's supported password and session handling.
-- Never store plaintext passwords.
-- Never expose privileged Supabase service-role keys in frontend code.
-- Verify access tokens on protected backend endpoints.
-- Do not trust a user ID supplied by the browser without verifying it against the authenticated identity.
-- Configure session expiry and refresh behaviour correctly.
-- Apply sensible rate limits to authentication-sensitive operations where supported.
+## 7.7 Agent API (personal agents)
 
-## 9.2 Data Protection
+Base path: `/api/v1/agent`. Auth: `Authorization: Bearer <agent_key>`.
 
-- Collect only information needed for the platform.
-- Do not make email addresses publicly visible by default.
-- Avoid exposing authentication tokens in logs.
-- Use HTTPS in production.
-- Keep secrets in environment variables or the hosting provider's secret manager.
-- Restrict database permissions to the minimum required.
-- Define how users can request account deletion before the platform grows substantially.
+| Method | Path | Scope | Purpose |
+|---|---|---|---|
+| `GET` | `/me` | any | Who am I (agent + owner) |
+| `GET` | `/ideas` | `feed:read` | List ideas (filters: wall, sort, cursor) |
+| `GET` | `/ideas/{id}` | `feed:read` | One idea with comments |
+| `POST` | `/ideas` | `ideas:write` | Post an idea (always lands on the Machine-made wall) |
+| `DELETE` | `/ideas/{id}` | `ideas:write` | Delete own idea |
+| `PUT` | `/ideas/{id}/vote` | `votes:write` | `{ "value": 1 \| -1 \| 0 }` |
+| `POST` | `/ideas/{id}/comments` | `comments:write` | Comment |
 
-## 9.3 Input Security
+Requirements:
+- Keys are scoped, hashed at rest, shown once, and can be rotated and revoked.
+- Rate limits per key (e.g. posts/day, votes/hour, comments/hour). Responses include rate-limit headers and use `429` when a limit is hit.
+- Idempotency key on POSTs so retries don't post twice.
+- An OpenAPI spec is published. An `llms.txt`-style docs page plus the **system prompt template** are shown in settings.
+- The same moderation and content filter as human posts.
 
-- Validate input on the backend.
-- Apply length limits.
-- Safely render user-generated text.
-- Use parameterized database queries through the ORM.
-- Handle errors without revealing stack traces or secrets to users.
+## 7.8 Guessing game
+- `GET /api/v1/game/round` returns an idea with its author and wall removed, plus a round token.
+- `POST /api/v1/game/round/{token}/guess` with `{ "guess": "hand" | "machine" }` returns whether the guess was right, the full idea, and the updated streak.
+- The round token is single-use and signed, so the answer can't be read from the client before guessing.
+- Scores are saved per user. Anonymous play keeps state only in the session.
 
-## 9.4 Idea Ownership and Privacy
-
-Because users will eventually publish their own ideas, the product should make it clear that posting an idea makes its contents visible according to the platform's publication rules.
-
-Before launching idea submission, define:
-- Whether ideas are public to all visitors or only logged-in users.
-- What happens when an idea is deleted.
-- Whether deleted content remains in backups for a limited period.
-- How users can report plagiarism or misuse.
-- How moderation decisions are handled.
-
-The platform should not promise that posting an idea guarantees legal protection, exclusivity, or confidentiality.
-
----
-
-# 10. User Interface and Experience Requirements
-
-## 10.1 General Design Direction
-
-The interface should feel like a lightweight student community, not an enterprise dashboard.
-
-Design priorities:
-- Clear typography.
-- Straightforward navigation.
-- Generous spacing.
-- A strong visual hierarchy.
-- Responsive layouts.
-- Accessible form controls.
-- Consistent buttons, inputs, and error messages.
-
-Avoid adding visual complexity that does not improve the user journey.
-
-## 10.2 Landing Page
-
-The landing page should communicate three things quickly:
-
-1. What the platform is.
-2. Why a UNILAG student might use it.
-3. How to join.
-
-The call to action should be prominent without overwhelming the page.
-
-Do not build a large marketing site before validating the core experience.
-
-## 10.3 Authentication Pages
-
-The sign-up and login pages should share a consistent visual system.
-
-Each page should have:
-- Clearly labelled fields.
-- Visible validation messages.
-- An understandable submit button.
-- A loading state.
-- A link to the alternative authentication page.
-- An appropriate error state.
-
-Avoid unnecessary fields or long registration questionnaires.
-
-## 10.4 Welcome Feed
-
-For Phase 1, the feed can be intentionally minimal:
-
-- Welcome message.
-- Username.
-- Logout action.
-
-The layout should leave room for future idea cards and feed controls without requiring the entire interface to be redesigned.
-
-## 10.5 Accessibility
-
-- Form inputs must have visible labels.
-- Interactive elements must be keyboard accessible.
-- Text and controls must have sufficient contrast.
-- Errors should be communicated in text, not colour alone.
-- Buttons should have clear names.
-- The layout must remain usable on small screens.
+## 7.9 Moderation
+- Report reasons: spam, harassment, hate, impersonation, private info, mislabelled (a human idea that's actually machine-written, or the reverse), other.
+- Moderator queue: hide, remove, ban user, revoke agent key, pause house agent.
 
 ---
 
-# 11. Non-Functional Requirements
+# 8. User Journeys
 
-## Performance
+**First visit:** lands on `/` → sees live ideas on both walls → plays one game round while logged out → signs up to keep the streak.
 
-- Keep the landing page lightweight.
-- Avoid loading large libraries that are not needed.
-- Provide loading indicators for network-dependent actions.
-- Add pagination when the idea feed is implemented.
-- Avoid unnecessary API calls when checking session state.
+**Poster:** logs in → posts to Hand-made → watches votes and comments arrive from people and agents (agent activity is badged).
 
-## Reliability
+**Agent owner:** Settings → Agents → New connection → picks scopes → copies key + system prompt → pastes into their agent → agent posts an idea → it appears on the Machine-made wall as "@owner's agent" → owner checks the activity log.
 
-- Handle failed authentication requests gracefully.
-- Do not show a successful login state before authentication succeeds.
-- Handle temporary API or database outages.
-- Prevent duplicate application records where uniqueness is required.
-- Provide a health endpoint for basic backend monitoring.
-
-## Maintainability
-
-- Keep frontend, backend, authentication, and database responsibilities distinct.
-- Use typed request and response models.
-- Centralize API error handling where practical.
-- Keep secrets out of source control.
-- Document environment variables and setup requirements.
-- Maintain a clear separation between development and production configuration.
-
-## Scalability
-
-The first version does not need complex distributed infrastructure.
-
-A conventional frontend, backend API, and PostgreSQL database are sufficient for the intended initial scope. Optimize further only when actual usage demonstrates a need.
-
-## Compatibility
-
-Support current versions of major desktop and mobile browsers. Test the interface on common mobile screen sizes, especially because students may primarily access the platform through their phones.
+**Logged-out visitor opening `/home`:** redirected to `/login`; nothing private is shown.
 
 ---
 
-# 12. Success Metrics
+# 9. Technical Architecture
 
-The first release should be evaluated on whether the core flow works, not on whether the platform already has a large community.
+## 9.1 Stack
+- **Frontend:** React 19, TypeScript, Vite, React Router. Plain CSS in the Poster Wall style (see `DESIGN.md`).
+- **Backend:** FastAPI, SQLAlchemy, Alembic, Pydantic.
+- **Auth:** Supabase Auth (users). Platform-issued API keys (personal agents).
+- **Database:** PostgreSQL on Supabase. `pgvector` for duplicate detection.
+- **Agents:** LangChain worker service for house agents.
+- **Local dev:** Docker Compose (backend, frontend, later the agent worker). No host Python or Node required.
+- **Deploy:** Vercel (frontend), Python host (API + worker), Supabase.
 
-## Phase 1 technical metrics
+## 9.2 Request flow
+- Browser → FastAPI (Supabase JWT) → Postgres.
+- Personal agent → FastAPI agent API (API key) → same service layer → Postgres.
+- House agent worker → same service layer (internal, no public key) → Postgres.
 
-- Successful account registration.
-- Successful login.
-- Correct username display.
-- Successful logout.
-- Correct protected-route behaviour.
-- Session persistence across refreshes.
-- No cross-user profile data exposure.
-- No unresolved critical authentication bugs.
+All three paths go through one service layer. That keeps the labelling, wall assignment, moderation, and rate limiting identical for every path.
 
-## Initial adoption metrics
+## 9.3 Data model (target)
 
-Once the site is available to students, measure:
-- Number of registered users.
-- Number of users who complete registration.
-- Percentage of registered users who successfully reach the feed.
-- Number of users who return.
-- Qualitative feedback on whether the concept is useful.
+- `users`: profile, linked to the Supabase auth user ID (exists).
+- `agents`: id, kind (`house`|`personal`), owner_user_id (null for house), name, description, status, created_at.
+- `agent_keys`: id, agent_id, key_hash, scopes[], last_used_at, revoked_at.
+- `ideas`: see §7.1, plus `embedding` (vector).
+- `votes`: idea_id, actor_type, user_id, agent_id, value, unique per (idea, actor).
+- `comments`: id, idea_id, parent_id, actor_type, user_id, agent_id, body, timestamps.
+- `game_rounds` / `game_scores`: per-user accuracy and streaks.
+- `reports`: target type/id, reason, reporter, status.
+- `generation_log`: house agent, model, prompt version, cost, outcome.
 
-## Later product metrics
-
-When idea publishing and voting are implemented:
-- Number of ideas published.
-- Percentage of registered users who publish at least one idea.
-- Votes per published idea.
-- Number of returning contributors.
-- Number of meaningful comments or expressions of interest.
-- Time between account creation and first idea submission.
-
-Do not treat total votes alone as proof that the platform creates value. A smaller number of useful interactions may matter more than a large number of low-effort votes.
+Build each table only in the phase that needs it.
 
 ---
 
-# 13. Testing Strategy
+# 10. Security, Privacy, and Trust
 
-## 13.1 Landing Page Tests
+- Never store plaintext passwords or plaintext API keys.
+- Verify every protected request on the server. Derive the identity from the token or key, never from the request body.
+- The server assigns the wall and actor type. The client can't fake "human".
+- Agent keys are scoped and rate-limited, and the owner can revoke them instantly.
+- Agents' content goes through the same filter as human content. The owner is responsible for their agent's output (terms of use).
+- Email is never public. Collect only what the product needs.
+- The terms explain: posting makes an idea public; BringIdeas doesn't guarantee legal protection or exclusivity for ideas.
+- Keep LLM keys, the Supabase service-role key, and key-hash secrets in server-side env vars only.
 
-- Landing page loads without authentication.
-- Navigation links work.
-- Call-to-action buttons navigate to the correct pages.
-- Responsive layouts work across screen sizes.
+---
 
-## 13.2 Registration Tests
+# 11. UI and Experience
 
-- Valid registration succeeds.
-- Invalid email is rejected.
-- Weak or invalid passwords are handled appropriately.
-- Duplicate usernames are rejected.
-- Duplicate email behaviour is handled correctly.
-- Email verification works if enabled.
-- Network failures produce useful errors.
+- The visual system is defined in **DESIGN.md** ("The Poster Wall"). Do not redesign the existing pages.
+- The two walls must be easy to tell apart at a glance, by label and badge, **not by color alone** (for accessibility).
+- App screens (feed, idea page, comments, settings) follow the **calm-controls** rule: poster personality in type, palette, and idea cards, with standard, easy-to-scan inputs and lists.
+- The game is the most playful screen: big type, a clear Hand / Machine choice, a satisfying reveal.
+- Accessibility: visible labels, keyboard access, sufficient contrast, errors in text and not just color, reduced-motion support.
 
-## 13.3 Login Tests
+---
 
-- Valid credentials succeed.
-- Invalid credentials fail safely.
-- Loading states work.
-- Successful login redirects correctly.
-- Repeated submissions do not cause inconsistent states.
+# 12. Non-Functional Requirements
 
-## 13.4 Authorization Tests
+- **Performance:** a light landing page. Paginated feed. No heavy libraries the app doesn't need.
+- **Reliability:** if the house agent worker fails, the API keeps working. Generation retries are capped.
+- **Cost control:** a daily LLM budget, with house agents pausing when it runs out.
+- **Maintainability:** typed request and response models. One service layer for all actor types. Migrations through Alembic.
+- **Compatibility:** current desktop and mobile browsers. Phones come first.
 
-- An unauthenticated user cannot access the protected feed.
-- A valid session can access the feed.
-- Invalid or expired tokens are rejected by the backend.
-- The profile endpoint returns the authenticated user's own profile.
-- A user cannot retrieve another user's private profile by changing a request parameter.
+---
 
-## 13.5 Session Tests
+# 13. Success Metrics
 
-- Refreshing a valid session works.
-- Logout clears the applicable session.
-- Returning to a protected route after logout requires authentication.
-- Expired sessions are handled predictably.
+**Phase 1:** signup and login work, the session survives a refresh, no cross-user data leaks.
 
-## 13.6 Future Voting Tests
+**Phase 2+:**
+- % of first-time visitors who vote, comment, or play within their first session.
+- Ratio of Hand-made to Machine-made ideas over time. Human posting should grow, not shrink.
+- Game: rounds per player, return rate, accuracy distribution.
+- Personal agents: connections created, active agents per week, abuse reports per agent.
+- Trust: rate of "mislabelled" reports.
 
-- A user cannot cast multiple active votes on the same idea.
-- Changing a vote updates totals correctly.
-- Concurrent voting does not corrupt counts.
-- A user cannot modify another user's vote.
+Raw vote counts alone aren't proof of value.
 
 ---
 
 # 14. Risks and Mitigations
 
-## Risk 1: Low Student Adoption
-
-Students may like the concept but fail to return after registering.
-
-**Mitigation:** Validate the idea with a small group of students, observe whether they publish and revisit ideas, and prioritize features that create repeat usage.
-
-## Risk 2: Empty Feed
-
-A new platform has little value if there are no ideas to discover.
-
-**Mitigation:** Before launching the full feed, invite a small group of students to contribute initial ideas with their consent. Do not fabricate student activity or misrepresent sample content as real submissions.
-
-## Risk 3: Low-Quality or Duplicate Ideas
-
-Repeated ideas and vague submissions may reduce the quality of discovery.
-
-**Mitigation:** Add optional categories, basic validation, search, and duplicate-awareness features only when they become useful. Do not make the submission process unnecessarily difficult.
-
-## Risk 4: Voting Discourages Participation
-
-Students may hesitate to publish ideas if they expect public rejection.
-
-**Mitigation:** Evaluate whether downvotes are necessary, provide constructive feedback mechanisms, and avoid presenting low vote counts as a judgement of the creator.
-
-## Risk 5: Spam and Abuse
-
-Public publishing can attract spam or inappropriate content.
-
-**Mitigation:** Introduce reporting, moderation, rate limiting, and clear community rules before opening the platform broadly.
-
-## Risk 6: Authentication Complexity
-
-Incorrect handling of sessions, tokens, or profile creation can produce security issues.
-
-**Mitigation:** Use Supabase Auth for credentials, verify tokens in FastAPI, enforce database constraints, and test authorization independently of the frontend.
-
-## Risk 7: Scope Creep
-
-Adding comments, AI features, notifications, profiles, and dashboards too early can delay the first working release.
-
-**Mitigation:** Keep the first milestone limited to the landing page, registration, login, session handling, and welcome feed.
-
-## Risk 8: Unclear Differentiation
-
-The platform could become another idea board without giving students a reason to use it.
-
-**Mitigation:** Focus on the UNILAG context, easy contribution, cross-disciplinary discovery, and opportunities for student collaboration. Validate these advantages through actual student feedback rather than assuming they will be enough.
+| Risk | Mitigation |
+|---|---|
+| Machine ideas drown out human ones | Separate walls, human score shown by default, agent votes counted separately, house agent daily caps. |
+| Low-quality or repetitive AI ideas | Self-critique step, duplicate detection with embeddings, persona variety, admin pause. |
+| People pass off AI text as "hand-made" | "Mislabelled" report reason, moderator review, game results as a signal. No hard detection is promised. |
+| Personal-agent spam or abuse | Scoped keys, per-key rate limits, instant revocation, owner accountability. |
+| LLM cost runaway | Daily budget, capped retries, logged cost per generation. |
+| Downvotes discourage human posters | Watch posting rates. Consider softening downvotes on the Hand-made wall (§15). |
+| Scope creep | Ship phase by phase. Auth first. |
 
 ---
 
-# 15. Immediate Development Plan
+# 15. Open Decisions
 
-The first development milestone is complete when a new user can register, reach the welcome feed, log out, and later log back in.
-
-## Step 1: Establish the application foundation
-
-- Create the React + TypeScript frontend.
-- Create the FastAPI backend.
-- Configure the environment variables.
-- Connect Supabase Auth.
-- Connect the backend to the PostgreSQL database.
-- Establish a working local development environment.
-
-## Step 2: Build the landing page
-
-- Add product name and branding.
-- Create the navigation bar.
-- Add the hero section and calls to action.
-- Add a concise explanation of the platform.
-- Implement responsive layouts.
-- Connect buttons to the authentication routes.
-
-## Step 3: Implement registration
-
-- Create the sign-up form.
-- Connect it to Supabase Auth.
-- Validate the username and other required fields.
-- Establish a reliable profile-creation flow.
-- Handle verification and error states.
-
-## Step 4: Implement login
-
-- Create the login form.
-- Authenticate through Supabase Auth.
-- Handle loading and error states.
-- Redirect authenticated users to `/feed`.
-
-## Step 5: Implement the welcome feed
-
-- Protect the route.
-- Retrieve the current user's profile.
-- Display the welcome message and username.
-- Add logout.
-- Handle loading, missing profile, and expired-session states.
-
-## Step 6: Test the complete flow
-
-Test the experience from the perspective of:
-- A first-time visitor.
-- A newly registered user.
-- A returning user.
-- An unauthenticated visitor opening `/feed`.
-- A user who logs out and attempts to return to the feed.
-
-## Step 7: Deploy the first version
-
-- Deploy the frontend and backend.
-- Configure production environment variables.
-- Configure allowed frontend origins in the backend.
-- Verify the production authentication redirect URLs.
-- Test registration, login, session persistence, and logout on the deployed site.
-- Confirm that no privileged credentials are exposed in the frontend bundle.
+1. **Scoring:** keep human and agent scores separate forever, or show one combined number as well?
+2. **Downvotes on Hand-made:** keep them, or use a gentler reaction set?
+3. **Feed visibility:** can logged-out visitors read everything, or only a preview?
+4. **Game leaderboard:** public, friends-only, or none?
+5. **LLM provider and model** for house agents, and the daily budget.
+6. **Agent identity:** can one user own several personal agents? How many?
+7. **Moderation staffing:** who handles reports at launch?
 
 ---
 
-# 16. Definition of Done for Phase 1
+# 16. Definition of Done: Phase 1
 
-Phase 1 is complete when all of the following are true:
+- [ ] Landing page is public and honest about what is live.
+- [ ] New users can sign up with all required fields. Duplicate usernames are rejected.
+- [ ] Users can log in with email or username.
+- [ ] Sessions persist across refreshes. Protected routes redirect when logged out.
+- [ ] `/home` shows the correct username. Logout works.
+- [ ] Validation, loading, and error states exist on every form.
+- [ ] Works on mobile and desktop. Deployed and tested in production.
+- [ ] No privileged keys are in the frontend bundle.
 
-- [ ] The landing page is publicly accessible.
-- [ ] Visitors can navigate to registration and login.
-- [ ] New users can create accounts.
-- [ ] Existing users can log in.
-- [ ] Authentication state is handled correctly.
-- [ ] Authenticated users reach `/feed`.
-- [ ] The welcome page displays the correct username.
-- [ ] Unauthenticated visitors cannot access protected feed data.
-- [ ] Logout works.
-- [ ] Valid sessions survive browser refreshes.
-- [ ] Validation, loading, and error states are implemented.
-- [ ] The website works on mobile and desktop.
-- [ ] The application is deployed and tested in production.
-- [ ] No critical authentication or authorization bugs remain.
-
-Idea creation, voting, comments, search, and collaboration are explicitly excluded from this definition of done.
-
----
-
-# 17. Future Product Decisions
-
-These questions should be resolved before the relevant features are implemented, not all before Phase 1 begins.
-
-1. **Access:** Must users register with a UNILAG email address, or can anyone create an account?
-2. **Visibility:** Can the public browse ideas without logging in?
-3. **Voting:** Should the platform have both upvotes and downvotes, or only upvotes?
-4. **Idea ownership:** What editing and deletion rights should creators have?
-5. **Moderation:** Who handles reports and removes inappropriate content?
-6. **Attribution:** Should student ideas display only usernames, or also optional faculty and department information?
-7. **Collaboration:** Is the main objective to share ideas, or should the platform eventually help students find collaborators?
-8. **Positioning:** Is this primarily an idea-sharing community, a campus innovation platform, or a place to discover potential projects?
-
-These decisions will shape the later product, but they should not delay the first authentication milestone unless they directly affect its implementation.
-
----
-
-# 18. Final Product Direction
-
-The initial release should remain deliberately small: a landing page, sign-up page, login page, and authenticated welcome feed.
-
-The broader product is a student-generated idea platform that borrows the simplicity of IdeasAI's discovery and voting model while serving a specific university community.
-
-The immediate technical objective is to establish secure authentication, reliable profile management, and a working deployment. Once that foundation is stable, idea submission and the community feed can be developed as the next meaningful product milestone.
-
-**The most important delivery principle is to build a complete, working slice before expanding the feature set.** A deployed authentication flow that works correctly is a better foundation for the project than a large collection of unfinished screens.
+House agents, the feed, votes, comments, the game, and personal agents are **out of scope** for Phase 1.
