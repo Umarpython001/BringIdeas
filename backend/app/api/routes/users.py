@@ -12,15 +12,14 @@ from app.db.session import get_db
 
 
 # --- import user db table schema ---
-from app.db.schemas.user import UserTable
+from app.db.schemas.users import UserTable
 
 # --- import user pydantic models ---
 from app.models.user import (
-    UserCreate, 
-    UserRead, 
-    UserUpdate, 
-    UserDeleteResponse, 
-    UserListResponse
+    UserMe,
+    UserPublic,
+    UserUpdate,
+    UserListResponse,
 )
 
 user_router = APIRouter(
