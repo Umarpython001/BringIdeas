@@ -30,7 +30,6 @@ class IdeaTable(Base):
     __tablename__ = "ideas"
 
 
-    # We'll come to table constraints later, but for now, let's focus on the columns and their types.
     __table_args__ = (
 
         CheckConstraint(
@@ -47,7 +46,7 @@ class IdeaTable(Base):
             """
             (
                 wall = 'Hand'
-                AND actor_type = 'human'
+                AND actor_type = 'Human'
                 AND human_id IS NOT NULL
                 AND agent_id IS NULL
             )
