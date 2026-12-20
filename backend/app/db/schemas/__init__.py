@@ -6,12 +6,15 @@ It defines the structure and relationships of the data entities, allowing for ef
 # app/db/schemas/__init__.py
 
 
-from .user import UserTable
+from .users import UserTable
+from .ideas import IdeaTable
 
-# from app.models.user import UserProfile
-# from app.models.idea import Idea
-# from app.models.post import Post
+# Every table must be imported here so that:
+#   1. Alembic autogenerate sees it in Base.metadata
+#   2. SQLAlchemy can resolve relationships that refer to tables by name
+#      (e.g. UserTable.idea_posts -> "IdeaTable")
 
 __all__ = [
     "UserTable",
+    "IdeaTable",
 ]
