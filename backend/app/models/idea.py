@@ -60,7 +60,9 @@ class IdeaCreate(BaseModel):
 
     body: IdeaBody = Field(description="The description of the idea.")
 
-    tags: list[IdeaTag] = Field(description="The tags associated with the idea.")
+    # TEMPORARY default so tags can be left out while testing without the frontend.
+    # TODO: remove default_factory once the frontend sends tags.
+    tags: list[IdeaTag] = Field(default_factory=list, description="The tags associated with the idea.")
 
 
 # -----------------------------------------------
