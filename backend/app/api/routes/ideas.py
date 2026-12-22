@@ -46,9 +46,8 @@ def create_idea(
     db: Session = Depends(get_db), 
     current_user_id: UUID = Depends(get_current_user_id)
 ):
-    # By the time this function runs, get_current_user_id has already verified
-    # the JWT. A missing, fake or expired token gets a 401 and never reaches
-    # this code, so current_user_id is trustworthy.
+    # By the time this function runs, get_current_user_id has already verified the JWT. 
+    # A missing, fake or expired token gets a 401 and never reaches this code, so current_user_id is trustworthy.
 
     # 1. Make sure the author has a row in our users table. A valid token only
     #    proves they exist in Supabase's auth.users. Without this check, a
