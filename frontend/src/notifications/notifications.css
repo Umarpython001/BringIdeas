@@ -1,0 +1,169 @@
+/* Notification slips — small posters pasted onto the corner of the wall.
+   Paper-hi slip, 3px ink contour, a tone stamp (the word carries the meaning;
+   the stamp fill only echoes it). No shadows: the slip stands forward with
+   its contour and a slight tilt, like everything else on the wall. */
+
+.nt-viewport {
+  position: fixed;
+  right: clamp(12px, 3vw, 32px);
+  bottom: clamp(12px, 3vw, 32px);
+  z-index: 100;
+  width: min(380px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.nt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.nt-slip {
+  pointer-events: auto;
+  background: var(--bi-paper-hi);
+  color: var(--bi-ink);
+  border: var(--bi-line);
+  border-radius: 6px;
+  padding: 12px 14px 14px 16px;
+  font-family: var(--bi-sans);
+  /* Alternate the tilt so a stack reads as hand-pasted slips. */
+  --nt-tilt: -0.6deg;
+  transform: rotate(var(--nt-tilt));
+  animation: nt-paste 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.nt-slip:nth-child(even) {
+  --nt-tilt: 0.5deg;
+}
+
+@keyframes nt-paste {
+  from {
+    transform: rotate(calc(var(--nt-tilt) * 3)) translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(var(--nt-tilt)) translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-slip {
+    animation: none;
+  }
+}
+
+.nt-list {
+  padding-top: 14px;
+}
+
+.nt-slip {
+  position: relative;
+  margin-top: 4px;
+}
+
+.nt-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nt-stamp {
+  position: absolute;
+  top: -14px;
+  left: 14px;
+  transform: rotate(-2deg);
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border: 2.5px solid var(--bi-ink);
+  border-radius: 6px;
+  background: var(--bi-paper);
+}
+
+.nt-error .nt-stamp {
+  background: var(--bi-pink);
+}
+
+.nt-warning .nt-stamp {
+  background: var(--bi-marigold);
+}
+
+.nt-success .nt-stamp {
+  background: var(--bi-teal);
+}
+
+.nt-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bi-ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.nt-close:hover {
+  background: var(--bi-marigold);
+  border-color: var(--bi-ink);
+}
+
+.nt-close:focus-visible,
+.nt-action:focus-visible {
+  outline: 3px solid var(--bi-ink);
+  outline-offset: 2px;
+}
+
+.nt-title {
+  margin: 10px 0 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.nt-msg {
+  margin: 4px 0 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--bi-ink);
+}
+
+.nt-action {
+  margin-top: 12px;
+  font-family: var(--bi-sans);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 7px 14px;
+  border: 2.5px solid var(--bi-ink);
+  border-radius: 6px;
+  background: var(--bi-ink);
+  color: var(--bi-paper-hi);
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.nt-action:hover {
+  background: var(--bi-marigold);
+  color: var(--bi-ink);
+}
+
+@media (max-width: 560px) {
+  .nt-viewport {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}

@@ -1,0 +1,276 @@
+/* Profile + settings — calm Operate pages in the poster world.
+   Uses the shared .fd-btn-* and .fd-stamp pieces from feed.css
+   (imported alongside this file by each page). */
+
+.ac {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px) clamp(18px, 4.5vw, 64px) clamp(48px, 7vw, 88px);
+  box-sizing: border-box;
+}
+
+.ac :focus-visible {
+  outline: 3px solid var(--bi-ink);
+  outline-offset: 2px;
+}
+
+.ac a.fd-btn-line,
+.ac a.fd-btn-ink {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* ── Profile ─────────────────────────────────────────────────────── */
+
+.pf-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 24px;
+  align-items: center;
+  padding: clamp(22px, 3vw, 34px);
+  border: var(--bi-line);
+  border-radius: 6px;
+  background: var(--bi-pink);
+}
+
+.pf-head .ap-avatar-lg {
+  width: clamp(76px, 9vw, 112px);
+  height: clamp(76px, 9vw, 112px);
+  font-size: clamp(28px, 3.4vw, 42px);
+  border-width: 3px;
+}
+
+.pf-name {
+  font-family: var(--bi-serif);
+  font-weight: 400;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1;
+  margin: 0;
+}
+
+.pf-handle {
+  margin: 6px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pf-chips {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pf-chips li {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--bi-ink);
+  color: var(--bi-paper-hi);
+}
+
+.ac .pf-edit {
+  align-self: start;
+  background: var(--bi-paper-hi);
+}
+
+.ac .pf-edit:hover {
+  background: var(--bi-ink);
+}
+
+.pf-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 34px;
+  border-bottom: var(--bi-line);
+}
+
+.pf-tab {
+  font-family: var(--bi-sans);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 10px 18px;
+  border: 2.5px solid var(--bi-ink);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--bi-paper);
+  color: var(--bi-ink);
+  cursor: pointer;
+  margin-bottom: -3px;
+}
+
+/* Active tab sits over the strip's bottom rule (margin -3px, no bottom
+   border), so its paper fill reads as one sheet with the panel. */
+.pf-tab.is-on {
+  position: relative;
+  z-index: 1;
+  background: var(--bi-paper-hi);
+  border-width: 3px;
+  border-bottom: 0;
+  padding-bottom: 13px;
+}
+
+.pf-panel {
+  border: var(--bi-line);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: var(--bi-paper-hi);
+  padding: clamp(28px, 4vw, 48px);
+}
+
+.pf-empty {
+  max-width: 52ch;
+}
+
+.pf-empty-title {
+  font-family: var(--bi-serif);
+  font-weight: 400;
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  margin: 12px 0 0;
+}
+
+.pf-empty p {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 12px 0 20px;
+}
+
+/* ── Settings ────────────────────────────────────────────────────── */
+
+.st-title {
+  font-family: var(--bi-serif);
+  font-weight: 400;
+  font-size: clamp(36px, 4vw, 52px);
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 0 0 26px;
+}
+
+.st-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 16px 40px;
+  align-items: start;
+  padding: 26px 0;
+  border-top: var(--bi-line);
+}
+
+.st-sec > :not(.st-sec-head) {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.st-sec-head h2 {
+  font-family: var(--bi-serif);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.st-sec-head p {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--bi-ink-soft);
+}
+
+.st-sec .st-sec-head {
+  grid-row: 1 / span 3;
+}
+
+.st-list {
+  width: 100%;
+  margin: 0;
+  border: 2.5px solid var(--bi-ink);
+  border-radius: 6px;
+  background: var(--bi-paper-hi);
+}
+
+.st-row {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 2px solid var(--bi-ink);
+}
+
+.st-row:last-child {
+  border-bottom: 0;
+}
+
+.st-row dt {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding-top: 2px;
+}
+
+.st-row dd {
+  margin: 0;
+  font-size: 15.5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.st-flag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 2px solid var(--bi-ink);
+  border-radius: 4px;
+  background: var(--bi-marigold);
+}
+
+.st-flag.is-ok {
+  background: var(--bi-teal);
+}
+
+.st-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--bi-ink-soft);
+}
+
+@media (max-width: 720px) {
+  .pf-head {
+    grid-template-columns: auto 1fr;
+  }
+
+  .pf-edit {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .st-sec {
+    grid-template-columns: 1fr;
+  }
+
+  .st-sec > :not(.st-sec-head) {
+    grid-column: 1;
+  }
+
+  .st-sec .st-sec-head {
+    grid-row: auto;
+  }
+
+  .st-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

@@ -1,6 +1,9 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { signUpUser } from '../../../services/authService';
+import { notify } from '../../../notifications/notify';
+import { friendlySignupError } from '../../../notifications/authErrors';
+import { useSession } from '../../../session/SessionContext';
 import '../auth.css';
 
 const OCCUPATIONS = [
@@ -61,6 +64,11 @@ function SignupPage() {
   const [values, setValues] = useState<Values>(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
+  // A ref guard as well as state: blocks a second submit fired before React
+  // re-renders the disabled button (double-click, Enter mashing).
+  const inFlight = useRef(false);
+  const navigate = useNavigate();
+  const { acceptSignup } = useSession();
 
   const update =
     (field: keyof Values) =>
@@ -104,36 +112,36 @@ function SignupPage() {
       return;
     }
 
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSubmitting(true);
-    // ── Wire your backend here ─────────────────────────────────
 
-    signUpUser(values)
+    try {
+      const data = await signUpUser(values);
+      const user = data ? acceptSignup(data) : null;
+      if (!user) throw new Error('Signup returned no user');
 
-
-
-
-    
-
-
-    // This is the integration point. Example shape (Supabase-ready):
-    //
-    //   const { error } = await signUp({
-    //     email: values.email,
-    //     password: values.password,
-    //     username: values.username, // uniqueness is your backend's check —
-    //     // map "taken" errors back to this field's message
-    //     firstName: values.firstName,
-    //     lastName: values.lastName,
-    //     age: Number(values.age),
-    //     school: values.school || null,
-    //     occupation: values.occupation === 'Other' ? values.other : values.occupation,
-    //   });
-    //
-    // On success navigate('/home'); on error map the message to a
-    // field (or show it near the CTA). Until then the form simply
-    // reports nothing outside itself.
-    // ───────────────────────────────────────────────────────────
-    setSubmitting(false); // remove once a real await lives above
+      // Walkthrough first, then the feed. When there's no session yet
+      // (email confirmation on), the walkthrough shows the inbox note.
+      navigate('/welcome', { replace: true });
+    } catch (error) {
+      const friendly = friendlySignupError(error);
+      if (friendly.field) {
+        setErrors((current) => ({ ...current, [friendly.field as keyof Values]: friendly.title }));
+        document.getElementById(`su-${FIELD_IDS[friendly.field]}`)?.focus();
+      }
+      notify.error({
+        id: 'signup-error',
+        title: friendly.title,
+        message: friendly.message,
+        action:
+          friendly.field === 'email' && friendly.title.includes('already')
+            ? { label: 'Go to sign in', to: '/login' }
+            : undefined,
+      });
+      inFlight.current = false;
+      setSubmitting(false);
+    }
   }
 
   const id = (field: string) => `su-${field}`;
@@ -358,7 +366,7 @@ function SignupPage() {
             </div>
           )}
 
-          <button className="au-cta" disabled={submitting}>
+          <button className="au-cta" type="submit" disabled={submitting} aria-disabled={submitting}>
             {submitting ? 'Putting your name up…' : 'Put me on the wall'}
           </button>
           <p className="au-alt">

@@ -31,8 +31,23 @@ export async function signUpUser(userData: SignUpData) {
   });
 
   if (error) {
-    throw error;
+    throw new Error(error.message);
+    return null;
   }
+
+  console.log("")
+  console.log("")
+  console.log("")
+
+  const {user, session} = data;
+
+
+  if(!user && !session) {
+    throw new Error("User and session are null");
+    return null;
+  }
+  
+  console.log("THIS IS WHAT THE SIGNUP FUNCTION RETURNS AS DATA 🤔🤔🤔:", data);
 
   return data;
 }

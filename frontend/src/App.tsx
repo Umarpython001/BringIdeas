@@ -5,9 +5,15 @@ import SignupPage from './pages/auth_pages/signup_page/SignupPage.tsx'
 import LandingPage from './pages/landing_page/LandingPage.tsx'
 import NotFound from './pages/404/NotFound.tsx'
 import WaitlistPage from './pages/auth_pages/waitlist_page/WaitlistPage.tsx'
+import WelcomePage from './pages/welcome_page/WelcomePage.tsx'
+import ProfilePage from './pages/profile_page/ProfilePage.tsx'
+import SettingsPage from './pages/settings_page/SettingsPage.tsx'
 // import DashBoard from './pages/DashBoard.tsx'
 import {Routes, Route} from 'react-router';
 import {AuthProvider} from './context/AuthContext.tsx'
+import {SessionProvider} from './session/SessionContext.tsx'
+import RequireSession from './app_shell/RequireSession.tsx'
+import NotificationViewport from './notifications/NotificationViewport.tsx'
 
 // Pre-launch waiting-list mode: set VITE_WAITLIST_MODE=on to swap the signup
 // and login routes for the waiting-list sheet and hide the auth nav chips.
@@ -19,10 +25,11 @@ function App() {
     <>
 
     <AuthProvider>
+    <SessionProvider>
 
-    
+
         <Container>
-    
+
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route
@@ -33,13 +40,19 @@ function App() {
                 path="/signup"
                 element={WAITLIST_MODE ? <WaitlistPage /> : <SignupPage />}
               />
-              <Route path="/home" element={<HomePage />}  />
+              <Route path="/welcome" element={<WelcomePage />} />
+              <Route path="/home" element={<RequireSession><HomePage /></RequireSession>} />
+              <Route path="/profile" element={<RequireSession><ProfilePage /></RequireSession>} />
+              <Route path="/settings" element={<RequireSession><SettingsPage /></RequireSession>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
 
         </Container>
 
+        {/* Global notifications: one viewport for every route. */}
+        <NotificationViewport />
 
+    </SessionProvider>
     </AuthProvider>
 
     </>

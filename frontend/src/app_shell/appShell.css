@@ -1,0 +1,220 @@
+/* Signed-in shell: the same paper nav slab, with the post chip and the
+   avatar chip + menu card. Tokens from container.css. */
+
+.ap-nav {
+  gap: 16px;
+}
+
+.ap-page-loading {
+  flex: 1;
+  min-height: 60vh;
+}
+
+/* Post an idea — visibly "not yet": line chip with a SOON tag */
+.ap-post {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--bi-sans);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  padding: 8px 12px 8px 14px;
+  border: 2.5px solid var(--bi-ink);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bi-ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease-out;
+}
+
+.ap-post:hover {
+  background: var(--bi-paper);
+}
+
+.ap-soon {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 2px solid var(--bi-ink);
+  border-radius: 4px;
+  background: var(--bi-marigold);
+}
+
+/* Avatar chip */
+.ap-me-wrap {
+  position: relative;
+}
+
+.ap-me {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--bi-sans);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--bi-ink);
+  padding: 4px 12px 4px 4px;
+  border: 2.5px solid var(--bi-ink);
+  border-radius: 6px;
+  background: var(--bi-paper);
+  cursor: pointer;
+  transition: background-color 0.15s ease-out;
+}
+
+.ap-me:hover,
+.ap-me.is-open {
+  background: var(--bi-marigold);
+}
+
+.ap-me-name {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ap-caret {
+  transition: transform 0.15s ease-out;
+}
+
+.ap-caret.is-open {
+  transform: rotate(180deg);
+}
+
+.ap-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bi-marigold);
+  border: 2.5px solid var(--bi-ink);
+  font-family: var(--bi-serif);
+  color: var(--bi-ink);
+  line-height: 1;
+}
+
+.ap-me .ap-avatar,
+.ap-me.is-open .ap-avatar {
+  background: var(--bi-paper-hi);
+}
+
+.ap-avatar-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+}
+
+.ap-avatar-lg {
+  width: 46px;
+  height: 46px;
+  font-size: 17px;
+}
+
+/* Menu card — a slip pinned under the chip. Flat: contour, no shadow. */
+.ap-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 40;
+  width: min(300px, calc(100vw - 24px));
+  background: var(--bi-paper-hi);
+  border: var(--bi-line);
+  border-radius: 6px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: ap-drop 0.16s ease-out both;
+}
+
+@keyframes ap-drop {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-menu {
+    animation: none;
+  }
+}
+
+.ap-menu-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 2px 2px 14px;
+  margin-bottom: 8px;
+  border-bottom: 2.5px solid var(--bi-ink);
+}
+
+.ap-menu-name {
+  margin: 0;
+  font-family: var(--bi-serif);
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.ap-menu-meta {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--bi-ink-soft);
+  line-height: 1.35;
+}
+
+.ap-item {
+  text-align: left;
+  font-family: var(--bi-sans);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--bi-ink);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  padding: 9px 10px;
+  cursor: pointer;
+  transition: background-color 0.12s ease-out;
+}
+
+.ap-item:hover,
+.ap-item:focus-visible {
+  background: var(--bi-marigold);
+  border-color: var(--bi-ink);
+  outline: none;
+}
+
+.ap-item-out {
+  margin-top: 6px;
+  border-top: 0;
+}
+
+.ap-nav :focus-visible {
+  outline: 3px solid var(--bi-ink);
+  outline-offset: 2px;
+}
+
+.ap-post-short {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .ap-post-label,
+  .ap-me-name {
+    display: none;
+  }
+
+  .ap-post-short {
+    display: inline;
+  }
+
+  .ap-post {
+    padding: 8px 10px;
+  }
+
+  .ap-me {
+    padding: 4px 8px 4px 4px;
+  }
+}

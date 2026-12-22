@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import AppNav from './app_shell/AppNav';
 import './container.css';
 
 interface MainLayoutProps {
@@ -10,9 +11,25 @@ interface MainLayoutProps {
 // Shared by every route so the whole app sits in the poster-wall world.
 // Pre-launch waitlist mode (Vite env: VITE_WAITLIST_MODE === 'on') replaces
 // the auth chips with one "Join the list" chip and hides the login link.
+// Signed-in routes swap the public nav for the app nav (avatar menu) and
+// drop the marketing footer.
 const WAITLIST_MODE = import.meta.env.VITE_WAITLIST_MODE === 'on';
 
+const APP_ROUTES = ['/home', '/profile', '/settings', '/welcome'];
+
 function Container({ children }: MainLayoutProps) {
+  const { pathname } = useLocation();
+  const appRoute = APP_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+
+  if (appRoute) {
+    return (
+      <div className="bi-shell">
+        <AppNav minimal={pathname === '/welcome'} />
+        <main className="bi-main">{children}</main>
+      </div>
+    );
+  }
+
   return (
     <div className="bi-shell">
       <nav className="bi-nav" aria-label="Main">
