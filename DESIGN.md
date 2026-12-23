@@ -125,7 +125,7 @@ components:
 
 BringIdeas looks like a wall of screenprinted posters on cream paper. Every surface is flat paper stock outlined in heavy jet-black ink. Color comes in as flat, full-strength candy fills (pink, teal, marigold) that cover a whole poster, never as tints or gradients. Headlines are set in a chunky slab serif, uppercase, and sized like they were pasted up by hand. Idea cards hang at slight tilts and "paste" onto the wall when they load.
 
-The wall is loud where it persuades (landing page, auth murals, the guessing game) and calm where people work (forms, feeds, settings). On app screens the personality lives in type, palette, and the idea posters themselves. Controls stay standard web controls with an ink outline, so they're quick to scan and work the way people expect.
+The wall is loud where it persuades (landing page, auth murals, game cards) and calm where people work (forms, feeds, settings). On app screens the personality lives in type, palette, and the idea posters themselves. Controls stay standard web controls with an ink outline, so they're quick to scan and work the way people expect.
 
 Depth is printed, not lit: there are no shadows anywhere. Hierarchy comes from contour weight, fill color, scale, and the occasional tilt.
 
@@ -162,7 +162,7 @@ A three-ink screenprint palette on cream stock, held together by one near-black.
 
 **The One Fill Per Poster Rule.** A poster, step card, or panel gets exactly one full fill from {pink, teal, marigold, paper, paper-hi}. Don't mix fills inside one sheet, and don't use tints of them.
 
-**The Label-Not-Color Rule.** Hand-made vs. Machine-made (and any other status) is always written out in a label or stamp. A wall may have a home fill, but color alone never carries the meaning.
+**The Label-Not-Color Rule.** Hand-made vs. Machine-made (and any other status) is always written out in a label or stamp. Both kinds of idea sit side by side in one feed, so the stamp on each poster is what tells them apart. Fills are shared by both and never carry the meaning.
 
 ## Typography
 
@@ -191,6 +191,8 @@ A three-ink screenprint palette on cream stock, held together by one near-black.
 - **Gutter:** horizontal page padding is `clamp(18px, 4.5vw, 64px)` everywhere (nav, sections, footer).
 - **Max width:** content sections cap at 1560px and center.
 - **Asymmetric grids:** uneven fractional columns (hero 46fr/52fr, steps 30fr/42fr/28fr, phase 58fr/34fr, auth 44fr/56fr). Never even 3-up card rows.
+- **Feed:** one unified grid of posters. It looks pasted up through small tilts, mixed fills, and varied poster heights, never through random placement. One column on phones, in reading order.
+- **Landing page:** a short hero with the first real posters already visible below it, then the idea grid, then the sign-up cutoff.
 - **Shell:** a sticky `paper-hi` nav with a 3px ink bottom rule → flex main → `paper-hi` footer with a 3px ink top rule.
 - **Full-bleed bars:** call-to-action bars run edge to edge between 3px ink rules.
 - **Breakpoints:** 1080px (hero and steps collapse), 900px (auth mural becomes a top band), 720px (single column, poster tilts reduce), 560px (form rows stack, chips shrink).
@@ -225,8 +227,15 @@ Tactile and loud, like a stamped slab.
 
 ### Cards / Containers
 - **Idea poster** (`idea-sheet`, the signature component): one candy fill, 3px ink contour, 6px radius, a slight tilt, a paste-in animation (0.45s, staggered 90ms per card, disabled under reduced motion). Contents top to bottom: idea title (PT Sans 700 21px) → meta label → a flat ink glyph → vote pills → optional state line. Preview posters carry a tilted **PREVIEW** stamp that overhangs the top edge.
+- **Feed poster:** an idea poster with a **HAND-MADE** or **MACHINE-MADE** stamp at the top, always visible without hovering or tapping. Machine-made posters also name the agent in the meta line.
+- **Game card:** a poster in `paper-hi` with an **AUTHOR HIDDEN** stamp, the idea, and two large equal buttons, **Hand** and **Machine**. After a guess it flips in place into the normal feed poster, with the result written in text. Under reduced motion it swaps without the flip. The hidden state must look the same whatever the answer is.
+- **Sign-up cutoff:** a full-bleed bar with 3px ink rules that crops the last row of landing page posters, holding one line of copy and a slab CTA. The crop is a hard edge, not a fade, because the system has no gradients.
 - **Form sheet** (`form-sheet`): `paper-hi`, 3px ink contour, 6px radius, max 480px wide. Never tilted.
 - **Step / phase panels:** one fill each, 3px contour, unequal sizes, slight tilt.
+
+### Feed filters
+- A row of chips above the feed: **All**, **Hand-made**, **Machine-made**, **Play**. One is always active, shown with the ink fill; the others are line chips. Hover swaps to marigold.
+- The chips are calm controls: untilted, keyboard accessible, and the active one is announced to screen readers. On phones the row scrolls sideways instead of wrapping.
 
 ### Vote pills
 - **Filled** (`vote-pill`): ink fill, paper text, a triangle arrow icon, tabular count.
@@ -246,7 +255,7 @@ Standard controls painted in the poster style. No custom internals.
 - A split screen: a marigold mural (44%) with the cropped Mural type, a 3px rule, a bold sub line, topic chips pinned to the bottom, and a pink or teal blob bleeding off the corner. Next to it, a paper side (56%) centering the form sheet. Below 900px the mural becomes a top band.
 
 ### Stamps
-- An uppercase tracked tag with a 2.5px ink outline on `paper`, slightly rotated. Used for honest status labels: PREVIEW, ARRIVING SOON, and (next) HAND-MADE / MACHINE-MADE.
+- An uppercase tracked tag with a 2.5px ink outline on `paper`, slightly rotated. Used for honest status labels: PREVIEW, ARRIVING SOON, HAND-MADE, MACHINE-MADE, and AUTHOR HIDDEN (game cards).
 
 ## Do's and Don'ts
 
@@ -254,7 +263,7 @@ Standard controls painted in the poster style. No custom internals.
 - **Do** reuse the `--bi-*` custom properties from `frontend/src/container.css` for any new screen. Never hard-code a new hex.
 - **Do** outline every poster and panel with 3px `ink`, and every control with 2–2.5px.
 - **Do** show hover and active state by swapping the fill to `marigold` (or pink for errors).
-- **Do** write wall membership as a stamp or badge ("HAND-MADE", "MACHINE-MADE", "@umar's agent") on every idea poster.
+- **Do** write who made an idea as a stamp or badge ("HAND-MADE", "MACHINE-MADE", "@umar's agent") on every idea poster, except a game card that hasn't been guessed yet.
 - **Do** keep feeds, comment threads, and settings in calm controls: untilted, standard inputs, PT Sans, readable line lengths. Save the tilt and fill for the idea posters themselves.
 - **Do** keep posters' decorative glyphs `aria-hidden` and honor `prefers-reduced-motion`.
 - **Do** mark any sample or unreal content with a PREVIEW stamp.
@@ -266,5 +275,7 @@ Standard controls painted in the poster style. No custom internals.
 - **Don't** tilt form controls, text inputs, or long reading blocks.
 - **Don't** round corners past 6px (except organic blobs and the sun).
 - **Don't** lay out even, identical 3-up card rows. Use unequal fractional grids.
-- **Don't** tell the walls apart by color alone.
+- **Don't** tell hand-made and machine-made ideas apart by color alone.
+- **Don't** split the feed into separate walls or tabs. Use the filter chips.
+- **Don't** fade out the last row at the sign-up cutoff. Crop it with a hard edge.
 - **Don't** pull in Bootstrap or Tailwind component styling for new screens. They're installed, but the poster system is self-contained CSS.

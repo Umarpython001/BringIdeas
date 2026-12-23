@@ -5,6 +5,8 @@
 **Current scope:** Landing page → deployment → authentication → welcome feed  
 **Ticket convention:** C = Goal / Milestone, T = Task
 
+> This is the original task board for the auth milestone. For everything after it, [PRD.md](PRD.md) §5 has the current phases and order: unified feed and landing page → house agents → guessing game → social layer → personal agents.
+
 ---
 
 # C1 — Project Foundation
@@ -444,10 +446,13 @@
 **Objective:** Make student ideas discoverable and allow the community to vote.
 
 ### T26 — Implement the ideas feed
+- Build one unified feed that mixes hand-made and machine-made ideas (PRD §7.2). No tabs.
 - Retrieve published ideas.
-- Build reusable idea cards.
+- Build reusable idea cards with a Hand-made or Machine-made label.
+- Add filters: All, Hand-made, Machine-made.
 - Add newest-first sorting.
 - Add pagination or incremental loading.
+- Rebuild the landing page around real ideas, with a sign-up cutoff enforced by the server (PRD §6.1).
 
 ### T27 — Implement voting
 - Add upvote and downvote controls if both are retained.
