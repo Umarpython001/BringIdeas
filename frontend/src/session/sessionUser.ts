@@ -114,9 +114,30 @@ export function markOnboarded(userId: string) {
   }
 }
 
+// The feed greets a new person once ("You're in"), until they dismiss it.
+const wallSeenKey = (userId: string) => `bi:wall-seen:v1:${userId}`;
+
+export function hasSeenWall(userId: string) {
+  try {
+    return localStorage.getItem(wallSeenKey(userId)) === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+export function markWallSeen(userId: string) {
+  try {
+    localStorage.setItem(wallSeenKey(userId), 'yes');
+  } catch {
+    /* storage blocked: they'll see the greeting again */
+  }
+}
+
+/** Replay: brings back both the walkthrough and the first-visit greeting. */
 export function resetOnboarded(userId: string) {
   try {
     localStorage.removeItem(onboardedKey(userId));
+    localStorage.removeItem(wallSeenKey(userId));
   } catch {
     /* nothing to reset */
   }
