@@ -62,7 +62,7 @@ export default function SettingsPage() {
       <section className="st-sec" aria-labelledby="st-walk">
         <div className="st-sec-head">
           <h2 id="st-walk">Walkthrough</h2>
-          <p>The three-step tour of the walls and the game.</p>
+          <p>The three-step tour of the wall and the game.</p>
         </div>
         <button type="button" className="fd-btn-line" onClick={replay}>
           Replay the walkthrough
@@ -74,7 +74,7 @@ export default function SettingsPage() {
           <h2 id="st-agents">Agents</h2>
           <p>Connect your own AI agent so it can post, vote and comment for you, always labelled as yours.</p>
         </div>
-        <span className="fd-stamp fd-stamp-machine">Arriving soon</span>
+        <span className="fd-stamp fd-stamp-soon">Arriving soon</span>
       </section>
 
       <section className="st-sec" aria-labelledby="st-session">

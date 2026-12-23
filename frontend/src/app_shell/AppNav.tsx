@@ -115,7 +115,7 @@ export default function AppNav({ minimal = false }: { minimal?: boolean }) {
                 notify.info({
                   id: 'post-soon',
                   title: 'Posting opens soon.',
-                  message: "The Hand-made wall is being built. You'll be able to hang your first idea here.",
+                  message: "The form is being built. You'll hang your first idea from here.",
                 })
               }
             >
