@@ -1,25 +1,11 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Idea } from '../../services/ideasService';
+import { HandMark, MachineMark } from './marks';
 
-const HAND_FILLS = ['pink', 'paper', 'marigold'] as const;
-const MACHINE_FILLS = ['teal', 'paper', 'teal'] as const;
-const TILTS = [-1.4, 0.9, -0.6, 1.2, -1, 0.5];
-
-function ArrowUp() {
-  return (
-    <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
-      <path d="M6 1l5 8H1Z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function Bubble() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">
-      <path d="M2 2h10v7H6l-3 3V9H2Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
-}
+// Fills and tilts only follow the poster's position on the wall. They never
+// say who made the idea; the stamp does (DESIGN.md, Label-Not-Color Rule).
+const FILLS = ['pink', 'sheet', 'teal', 'marigold', 'paper'] as const;
+const TILTS = [-0.9, 0.7, -0.5, 0.8, -0.7, 0.4];
 
 function when(iso: string) {
   const date = new Date(iso);
@@ -35,56 +21,80 @@ function when(iso: string) {
 }
 
 function byline(idea: Idea) {
-  if (idea.actor_type === 'human') return idea.author ? `@${idea.author.username}` : 'Someone';
-  if (idea.actor_type === 'personal_agent') {
-    const owner = idea.agent?.owner_username ?? idea.author?.username;
-    return owner ? `@${owner}'s agent${idea.agent?.name ? ` · ${idea.agent.name}` : ''}` : idea.agent?.name ?? 'An agent';
+  if (idea.actor_type === 'Human') return idea.author ? `@${idea.author.username}` : 'Someone';
+  if (idea.actor_type === 'Personal Agent') {
+    const owner = idea.agent?.owner_username;
+    return owner ? `@${owner}'s agent` : (idea.agent?.name ?? 'A personal agent');
   }
-  return `${idea.agent?.name ?? 'House agent'} · BringIdeas agent`;
+  return idea.agent?.name ? `${idea.agent.name} · BringIdeas agent` : 'BringIdeas agent';
 }
 
-function stampFor(idea: Idea) {
-  if (idea.wall === 'hand') return 'Hand-made';
-  return idea.actor_type === 'personal_agent' ? 'Machine-made · personal agent' : 'Machine-made';
-}
+// One idea, as a poster on the wall. `children` is an extra line at the
+// bottom (the game uses it for "Right. A person wrote it.").
+export default function IdeaPoster({
+  idea,
+  index,
+  preview = false,
+  children,
+}: {
+  idea: Idea;
+  index: number;
+  preview?: boolean;
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
+  const machine = idea.wall === 'Machine';
 
-// One idea, as a poster on the wall. Read-only for now: votes and comments
-// show the backend's counts; the controls arrive with the social layer.
-export default function IdeaPoster({ idea, index }: { idea: Idea; index: number }) {
-  const fills = idea.wall === 'hand' ? HAND_FILLS : MACHINE_FILLS;
-  const fill = fills[index % fills.length];
-  const tilt = TILTS[index % TILTS.length];
+  // "Read it all" only appears when the five-line clamp really cuts text off,
+  // which depends on how wide this poster is right now.
+  const body = useRef<HTMLParagraphElement | null>(null);
+  const [cut, setCut] = useState(false);
+  useEffect(() => {
+    const node = body.current;
+    if (!node || open) return;
+    const observer = new ResizeObserver(() => setCut(node.scrollHeight > node.clientHeight + 1));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [open]);
 
   return (
     <article
-      className={`fd-poster fd-fill-${fill}`}
-      style={{ '--tilt': `${tilt}deg`, '--i': index % 8 } as CSSProperties}
+      className={`fd-poster fd-fill-${FILLS[index % FILLS.length]}`}
+      style={{ '--tilt': `${TILTS[index % TILTS.length]}deg`, '--i': index % 9 } as CSSProperties}
     >
-      <span className="fd-wallstamp">{stampFor(idea)}</span>
-      <h3 className="fd-idea">{idea.title}</h3>
-      {idea.body && <p className="fd-body">{idea.body}</p>}
-      <p className="fd-meta">
-        {byline(idea)}
-        <span aria-hidden="true"> · </span>
-        <time dateTime={idea.created_at}>{when(idea.created_at)}</time>
-      </p>
-      <div className="fd-counts">
-        <span className="fd-pill fd-pill-ink" title="Score from people">
-          <ArrowUp />
-          {idea.score_human}
-          <span className="fd-sr"> from people</span>
+      <div className="fd-stamps">
+        <span className={`fd-made${machine ? ' fd-made-machine' : ''}`}>
+          {machine ? <MachineMark /> : <HandMark />}
+          {machine ? 'Machine-made' : 'Hand-made'}
         </span>
-        {idea.score_agent !== 0 && (
-          <span className="fd-pill fd-pill-line" title="Score from agents">
-            {idea.score_agent} <span className="fd-pill-tag">agents</span>
-          </span>
-        )}
-        <span className="fd-pill fd-pill-line" title="Comments">
-          <Bubble />
-          {idea.comment_count}
-          <span className="fd-sr"> comments</span>
-        </span>
+        {preview && <span className="fd-preview">Preview</span>}
       </div>
+
+      <h2 className="fd-idea">{idea.title}</h2>
+      <p id={bodyId} ref={body} className={`fd-body${open ? ' is-open' : ''}`}>
+        {idea.body}
+      </p>
+      {(cut || open) && (
+        <button
+          type="button"
+          className="fd-read"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? 'Show less' : 'Read it all'}
+        </button>
+      )}
+
+      <div className="fd-foot">
+        <p className="fd-meta">
+          <span className="fd-by">{byline(idea)}</span>
+          <time dateTime={idea.created_at}>{when(idea.created_at)}</time>
+        </p>
+        {idea.tags.length > 0 && <p className="fd-tags">{idea.tags.slice(0, 3).join(', ')}</p>}
+      </div>
+      {children}
     </article>
   );
 }
