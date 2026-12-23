@@ -240,8 +240,20 @@
   text-transform: uppercase;
   padding: 4px 9px;
   border-radius: 6px;
+  border: 2.5px solid var(--bi-ink);
   background: var(--bi-ink);
   color: var(--bi-paper-hi);
+}
+
+/* Same three stamps as the real wall (feed.css .fd-made). */
+.wk-wall-hand {
+  background: var(--bi-paper-hi);
+  color: var(--bi-ink);
+}
+
+.wk-wall-hidden {
+  background: var(--bi-marigold);
+  color: var(--bi-ink);
 }
 
 .wk-idea {
