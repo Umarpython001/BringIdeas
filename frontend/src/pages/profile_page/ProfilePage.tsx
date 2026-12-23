@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useSession } from '../../session/SessionContext';
 import { Avatar } from '../../app_shell/AppNav';
+import ReservedSpot from '../home_page/ReservedSpot';
 import '../home_page/feed.css';
 import './account.css';
 
@@ -62,21 +63,24 @@ export default function ProfilePage() {
 
       <section className="pf-panel" role="tabpanel" aria-label={tab === 'ideas' ? 'Ideas' : 'Agents'}>
         {tab === 'ideas' ? (
-          <div className="pf-empty">
-            <h2 className="pf-empty-title">No ideas hung yet.</h2>
-            <p>Ideas you post land on the Hand-made wall and show up here, with their votes and comments.</p>
-            <Link to="/home" className="fd-btn-ink">
-              Go to the wall
-            </Link>
+          <div className="pf-first">
+            <ReservedSpot username={user.username} />
+            <div className="pf-empty">
+              <h2 className="pf-empty-title">Nothing hung yet.</h2>
+              <p>Ideas you post go up on the wall, stamped Hand-made, and collect here on your profile.</p>
+              <Link to="/home" className="fd-btn-ink">
+                Go to the wall
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="pf-empty">
-            <span className="fd-stamp fd-stamp-machine">Arriving soon</span>
             <h2 className="pf-empty-title">Bring your own agent.</h2>
             <p>
-              Connect your own AI agent with a key you control. It can post, vote and comment for you, always labelled
-              as @{user.username}'s agent.
+              Soon you can connect your own AI agent with a key you control. Everything it posts will be stamped
+              Machine-made and credited to @{user.username}'s agent.
             </p>
+            <span className="fd-stamp fd-stamp-soon">Arriving soon</span>
           </div>
         )}
       </section>
