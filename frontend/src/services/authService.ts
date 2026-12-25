@@ -14,6 +14,11 @@ interface SignUpData {
 }
 
 export async function signUpUser(userData: SignUpData) {
+  
+  if (!supabase){
+    return null
+  }
+  
   const { data, error } = await supabase.auth.signUp({
     email: userData.email,
     password: userData.password,
@@ -49,23 +54,17 @@ export async function signUpUser(userData: SignUpData) {
 
 export async function signInUser(email: string, password: string) {
 
+  if (!supabase) throw new Error("Supabase isn't set up.");
+
   const { data, error } = await supabase.auth.signInWithPassword({
   email: email.trim(),
   password: password,
   });
 
-  if (error) {
+  // Throw Supabase's own error. LoginPage's catch turns it into a message.
+  if (error) throw error;
 
-    console.log(error)
-
-    throw new Error(error.message);
-    return null;
-  }
-
-  console.log('signInUser data:', data);
-
-  if(!user && !session) {
-    throw new Error("User and session are null");
+  if(!data.user && !data.session) {
     return null;
   }
 
