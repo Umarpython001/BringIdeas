@@ -1,24 +1,26 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { signInUser } from '../../../services/authService';
+import { notify } from '../../../notifications/notify';
 import '../auth.css';
+import { friendlySignInError } from '../../../notifications/authErrors';
 
-// One identifier field: the visitor signs in with username OR email.
-type Values = { identifier: string; password: string };
+type Values = { email: string; password: string };
+
 type Errors = Partial<Record<keyof Values, string>>;
 
-// DOM ids the sheet renders, keyed by Values field — used to move focus
-// to the first invalid field when a submit fails.
-const FIELD_IDS: Record<keyof Values, string> = {
-  identifier: 'identifier',
-  password: 'password',
-};
-
-// Log in — same mural split as signup, shorter sheet. Backend wiring is
-// the developer's job; the integration point is marked in handleSubmit.
+// Log in: same mural split as signup, shorter sheet.
 function LoginPage() {
-  const [values, setValues] = useState<Values>({ identifier: '', password: '' });
+
+  const [values, setValues] = useState<Values>({ email: '', password: '' });
+
   const [errors, setErrors] = useState<Errors>({});
+
   const [submitting, setSubmitting] = useState(false);
+
+  const navigate = useNavigate();
+
+  const location = useLocation();
 
   const update =
     (field: keyof Values) =>
@@ -26,38 +28,70 @@ function LoginPage() {
       setValues((current) => ({ ...current, [field]: event.target.value }));
 
   function validate(): Errors {
+
     const next: Errors = {};
-    // The identifier may be a username or an email — required only here;
-    // resolving which one it is (and wrong-password errors) is backend work.
-    if (!values.identifier.trim())
-      next.identifier = 'Email or username is required.';
+
+    if (!values.email.trim()) next.email = 'Email is required.';
+
+    else if (!/^\S+@\S+\.\S+$/.test(values.email.trim())) next.email = "That email doesn't look right.";
+
     if (!values.password) next.password = 'Password is required.';
+
     return next;
   }
 
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+
     event.preventDefault();
+
     const next = validate();
+
     setErrors(next);
-    if (Object.keys(next).length > 0) {
-      // Put the visitor on the first field that needs attention.
-      const firstKey = Object.keys(next)[0] as keyof Values;
-      document.getElementById(`li-${FIELD_IDS[firstKey]}`)?.focus();
+
+    // Put the visitor on the first field that needs attention.
+    if (next.email || next.password) {
+
+      document.getElementById(next.email ? 'li-email' : 'li-password')?.focus();
+
       return;
     }
 
     setSubmitting(true);
-    // ── Wire your backend here ─────────────────────────────────
-    // Integration point. Example shape (Supabase-ready):
-    //
-    //   const { error } = await signIn(values.identifier, values.password);
-    //   // signIn resolves whether identifier is a username or an email,
-    //   // then verifies the password against that account.
-    //
-    // On success navigate('/home'); on error show the message near
-    // the CTA. Until then the form reports nothing outside itself.
-    // ───────────────────────────────────────────────────────────
-    setSubmitting(false); // remove once a real await lives above
+
+    try {
+
+      await signInUser(values.email, values.password);
+
+      notify.dismiss('login-error');
+
+      // SessionContext hears about the login by itself, so there's nothing to
+      // save here. Go back to the page they wanted (RequireSession passes it
+      // along as state.from), or to the feed.
+      navigate(location.state?.from ?? '/home', { replace: true });
+
+    } catch (error) {
+
+      const friendly = friendlySignInError(error);
+
+
+      if (friendly.field) {
+        setErrors((current) => ({ ...current, [friendly.field as keyof Values]: friendly.title }));
+      }
+
+      notify.error({
+        id: 'login-error',
+        title: friendly.title,
+        message: friendly.message,
+        action:
+          friendly.field === 'email' && friendly.title.includes('already')
+            ? { label: 'Check credentials and try again', to: '/login' }
+            : undefined,
+      });
+      
+
+      setSubmitting(false);
+    }
   }
 
   const renderError = (field: keyof Values) =>
@@ -104,26 +138,29 @@ function LoginPage() {
           onSubmit={handleSubmit}
         >
           <div className="au-group">
-            <label className="au-label" htmlFor="li-identifier">
-              Email or username
+            <label className="au-label" htmlFor="li-email">
+              Email
             </label>
+
             <input
-              id="li-identifier"
-              name="identifier"
-              type="text"
+              id="li-email"
+              name="email"
+              type="email"
               autoComplete="username"
               required
-              value={values.identifier}
-              onChange={update('identifier')}
-              {...state('identifier')}
+              value={values.email}
+              onChange={update('email')}
+              {...state('email')}
             />
-            {renderError('identifier')}
+
+            {renderError('email')}
           </div>
 
           <div className="au-group">
             <label className="au-label" htmlFor="li-password">
               Password
             </label>
+
             <input
               id="li-password"
               name="password"
@@ -134,12 +171,14 @@ function LoginPage() {
               onChange={update('password')}
               {...state('password')}
             />
+
             {renderError('password')}
           </div>
 
           <button className="au-cta" disabled={submitting}>
             {submitting ? 'Checking the sheet…' : 'Sign in'}
           </button>
+
           <p className="au-alt">
             First time here? <Link to="/signup">Sign up</Link>
           </p>
