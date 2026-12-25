@@ -59,26 +59,8 @@ export interface GuessResult {
 
 
 // ─────────────────────────────────────────────────────────────
-// 2. LOGIN TOKEN
-// Gets the user's token from Supabase, so the backend knows who is asking.
-// ─────────────────────────────────────────────────────────────
-
-async function getAuthHeaders(): Promise<Record<string, string>> {
-
-  if (!supabase) return {};
-
-  const { data } = await supabase.auth.getSession();
-
-  const token = data.session?.access_token;
-
-  if (!token) return {};
-
-  return { Authorization: `Bearer ${token}` };
-}
-
-
-// ─────────────────────────────────────────────────────────────
-// 3. GET IDEAS
+// 2. GET IDEAS
+// The login token is added to every request in api/api.ts.
 // First page: GET /api/v1/ideas?wall=Both&sort=newest
 // Next page:  the same, plus &cursor=... (the next_cursor from the last page)
 // ─────────────────────────────────────────────────────────────
@@ -89,13 +71,10 @@ export async function fetchIdeas(
   cursor?: string,
 ): Promise<IdeaPage> {
 
-  console.log('ABOUT TO fetchIdeas', wall, sort, cursor);
-
-  const headers = await getAuthHeaders();
+  // console.log('ABOUT TO fetchIdeas', wall, sort, cursor);
 
   const response = await api.get<IdeaPage>('/api/v1/ideas', {
     params: { wall, sort, cursor },   // axios leaves out cursor when it's undefined
-    headers,
     timeout: 20_000,   // give up after 20 seconds, so the page can offer "Try again"
   });
 
@@ -104,7 +83,7 @@ export async function fetchIdeas(
 
 
 // ─────────────────────────────────────────────────────────────
-// 4. POST AN IDEA
+// 3. POST AN IDEA
 // POST /api/v1/ideas/new-idea
 // ─────────────────────────────────────────────────────────────
 
@@ -135,10 +114,7 @@ export interface NewIdea {
 
 export async function createIdea(idea: NewIdea): Promise<Idea> {
 
-  const headers = await getAuthHeaders();
-
   const response = await api.post<Idea>('/api/v1/ideas/new-idea', idea, {
-    headers,
     timeout: 20_000,
   });
 
@@ -147,7 +123,7 @@ export async function createIdea(idea: NewIdea): Promise<Idea> {
 
 
 // ─────────────────────────────────────────────────────────────
-// 5. IDEA PICTURES
+// 4. IDEA PICTURES
 // The file goes straight from the browser to Supabase Storage.
 // Our backend only ever gets the path.
 // ─────────────────────────────────────────────────────────────
