@@ -27,7 +27,10 @@ export default function SettingsPage() {
   };
 
   const handleSignOut = async () => {
-    await signOut();
+
+    // signOut() shows its own message when it fails.
+    if (!(await signOut())) return;
+
     notify.success({ title: "You're signed out.", message: 'Sign back in any time to pick up where you left off.' });
     navigate('/', { replace: true });
   };

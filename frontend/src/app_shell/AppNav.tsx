@@ -93,7 +93,10 @@ export default function AppNav({ minimal = false }: { minimal?: boolean }) {
 
   const handleSignOut = async () => {
     setOpen(false);
-    await signOut();
+
+    // signOut() shows its own message when it fails.
+    if (!(await signOut())) return;
+
     notify.success({ title: "You're signed out.", message: 'Sign back in any time to pick up where you left off.' });
     navigate('/', { replace: true });
   };
