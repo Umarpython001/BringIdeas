@@ -56,12 +56,12 @@ class AgentTable(Base):
             """
             (
                 agent_type = 'House Agent'
-                AND owner_user_id IS NULL
+                AND owner_id IS NULL
             )
             OR
             (
                 agent_type = 'Personal Agent'
-                AND owner_user_id IS NOT NULL
+                AND owner_id IS NOT NULL
             )
             """,
             name="ck_agents_type_owner",
@@ -123,9 +123,10 @@ class AgentTable(Base):
         comment="The agent's id on an external provider or platform, if it has one."
     )
 
-    owner_user_id: Mapped[UUID.UUID | None] = mapped_column( # Null for house agents, required for personal agents (see ck_agents_type_owner)
+    owner_id: Mapped[UUID.UUID | None] = mapped_column( # Null for house agents, required for personal agents (see ck_agents_type_owner)
         PostgreSQLUUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
+        index = True,
         nullable=True,
         default=None,
         comment="The user who owns the agent. Null for house agents."
@@ -167,7 +168,8 @@ class AgentTable(Base):
 
     # The user who owns this agent, so you can write agent.owner.username
     owner: Mapped["UserTable | None"] = relationship(
-        foreign_keys=[owner_user_id],
+        foreign_keys=[owner_id],
+        back_populates="owned_agents",
     )
 
     created_at: Mapped[datetime] = mapped_column(

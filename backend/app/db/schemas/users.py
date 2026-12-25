@@ -12,7 +12,9 @@ from sqlalchemy import (
     SmallInteger,
     Text
 )
-from sqlalchemy.dialects.postgresql import UUID as PostgreSQLUUID
+from sqlalchemy.dialects.postgresql import (
+    UUID as PostgreSQLUUID,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
@@ -22,6 +24,7 @@ from app.enums import Occupation
 
 if TYPE_CHECKING:
     from app.db.schemas.ideas import IdeaTable
+    from app.db.schemas.agents import AgentTable
 
 
 class UserTable(Base):
@@ -127,6 +130,13 @@ class UserTable(Base):
         foreign_keys="[IdeaTable.human_id]",
         passive_deletes=True,
     )
+
+    owned_agents: Mapped[list["AgentTable"]] = relationship(
+        back_populates="owner",
+        foreign_keys="[AgentTable.owner_id]",
+        passive_deletes=True,
+    )
+
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
