@@ -14,6 +14,7 @@ import {Routes, Route} from 'react-router';
 import {AuthProvider} from './context/AuthContext.tsx'
 import {SessionProvider} from './session/SessionContext.tsx'
 import RequireSession from './app_shell/RequireSession.tsx'
+import GuestOnly from './app_shell/GuestOnly.tsx'
 import NotificationViewport from './notifications/NotificationViewport.tsx'
 
 // Pre-launch waiting-list mode: set VITE_WAITLIST_MODE=on to swap the signup
@@ -35,11 +36,11 @@ function App() {
               <Route path="/" element={<LandingPage />} />
               <Route
                 path="/login"
-                element={WAITLIST_MODE ? <WaitlistPage /> : <LoginPage />}
+                element={WAITLIST_MODE ? <WaitlistPage /> : <GuestOnly to="/home"><LoginPage /></GuestOnly>}
               />
               <Route
                 path="/signup"
-                element={WAITLIST_MODE ? <WaitlistPage /> : <SignupPage />}
+                element={WAITLIST_MODE ? <WaitlistPage /> : <GuestOnly to="/welcome"><SignupPage /></GuestOnly>}
               />
               <Route path="/welcome" element={<WelcomePage />} />
               <Route path="/home" element={<RequireSession><HomePage /></RequireSession>} />
