@@ -89,6 +89,8 @@ export async function fetchIdeas(
   cursor?: string,
 ): Promise<IdeaPage> {
 
+  console.log('ABOUT TO fetchIdeas', wall, sort, cursor);
+
   const headers = await getAuthHeaders();
 
   const response = await api.get<IdeaPage>('/api/v1/ideas', {
@@ -98,4 +100,96 @@ export async function fetchIdeas(
   });
 
   return response.data;
+}
+
+
+// ─────────────────────────────────────────────────────────────
+// 4. POST AN IDEA
+// POST /api/v1/ideas/new-idea
+// ─────────────────────────────────────────────────────────────
+
+export const IDEA_TAGS = [
+  'Campus Life',
+  'Tech',
+  'Business',
+  'Education',
+  'Health',
+  'Creative',
+  'Social Impact',
+  'Other',
+] as const;   // same words as IdeaTag in backend/app/enums.py
+
+export type IdeaTag = (typeof IDEA_TAGS)[number];
+
+export interface NewIdea {
+  title: string;
+  body: string;
+  tags: IdeaTag[];
+
+  // Where the picture sits in the bucket. Left out when there's no picture.
+  // The backend doesn't accept this field yet: it answers 422 until
+  // IdeaCreate and the ideas table have an image_path.
+  image_path?: string;
+}
+
+
+export async function createIdea(idea: NewIdea): Promise<Idea> {
+
+  const headers = await getAuthHeaders();
+
+  const response = await api.post<Idea>('/api/v1/ideas/new-idea', idea, {
+    headers,
+    timeout: 20_000,
+  });
+
+  return response.data;
+}
+
+
+// ─────────────────────────────────────────────────────────────
+// 5. IDEA PICTURES
+// The file goes straight from the browser to Supabase Storage.
+// Our backend only ever gets the path.
+// ─────────────────────────────────────────────────────────────
+
+const IMAGE_BUCKET = 'idea-images';   // must exist in Supabase → Storage
+
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+export const IMAGE_TYPES = Object.keys(IMAGE_EXTENSIONS);
+
+export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;   // 5 MB
+
+
+// Uploads the picture and returns its path: "<user id>/<random id>.jpg".
+// The user id comes first so a storage rule can stop people writing into
+// someone else's folder.
+export async function uploadIdeaImage(file: File, userId: string): Promise<string> {
+
+  if (!supabase) throw new Error("Supabase isn't set up.");
+
+  const path = `${userId}/${crypto.randomUUID()}.${IMAGE_EXTENSIONS[file.type]}`;
+
+  const { error } = await supabase.storage
+    .from(IMAGE_BUCKET)
+    .upload(path, file, { contentType: file.type });
+
+  if (error) throw error;
+
+  return path;
+}
+
+
+// Cleans up a picture whose idea was turned down.
+export async function removeIdeaImage(path: string): Promise<void> {
+
+  if (!supabase) return;
+
+  const { error } = await supabase.storage.from(IMAGE_BUCKET).remove([path]);
+
+  if (error) console.error('Could not remove the unused picture:', error);
 }
