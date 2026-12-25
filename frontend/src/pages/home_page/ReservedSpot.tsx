@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import './feed.css';
 
 // An empty spot on the wall with the person's name already on it. Shown on a
@@ -11,7 +12,7 @@ export default function ReservedSpot({ username }: { username: string }) {
       <div className="fd-foot">
         <p className="fd-meta">
           <span className="fd-by">@{username}</span>
-          <span>Posting opens soon</span>
+          <Link className="fd-spot-link" to="/new-idea">Post an idea</Link>
         </p>
       </div>
     </article>

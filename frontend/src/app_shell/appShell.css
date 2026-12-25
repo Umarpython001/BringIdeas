@@ -10,7 +10,7 @@
   min-height: 60vh;
 }
 
-/* Post an idea — visibly "not yet": line chip with a SOON tag */
+/* Post an idea: the main action, so it gets the ink chip */
 .ap-post {
   display: inline-flex;
   align-items: center;
@@ -22,24 +22,15 @@
   padding: 8px 12px 8px 14px;
   border: 2.5px solid var(--bi-ink);
   border-radius: 6px;
-  background: transparent;
-  color: var(--bi-ink);
-  cursor: pointer;
-  transition: background-color 0.15s ease-out;
+  background: var(--bi-ink);
+  color: var(--bi-paper-hi);
+  text-decoration: none;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
 
 .ap-post:hover {
-  background: var(--bi-paper);
-}
-
-.ap-soon {
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  border: 2px solid var(--bi-ink);
-  border-radius: 4px;
   background: var(--bi-marigold);
+  color: var(--bi-ink);
 }
 
 /* Avatar chip */

@@ -491,6 +491,17 @@
   margin: 12px 0 0;
 }
 
+.fd-spot-link {
+  color: var(--bi-ink);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.fd-spot-link:hover {
+  text-decoration-thickness: 4px;
+}
+
 /* ── Loading, empty, failed, end ─────────────────────────────────── */
 
 .fd-skeleton {
@@ -546,6 +557,14 @@
   margin: 0;
   font-size: 15px;
   color: var(--bi-ink-soft);
+}
+
+.fd-more-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 18px;
 }
 
 /* ── Shared buttons and stamps ───────────────────────────────────── */

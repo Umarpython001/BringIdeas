@@ -35,7 +35,7 @@ export function Avatar({ initials, size = 'sm' }: { initials: string; size?: 'sm
   );
 }
 
-// Top bar for signed-in routes: wordmark, the (not yet live) post action,
+// Top bar for signed-in routes: wordmark, the post action,
 // and the avatar chip whose menu holds profile, settings and sign-out.
 export default function AppNav({ minimal = false }: { minimal?: boolean }) {
   const { user, signOut } = useSession();
@@ -107,23 +107,11 @@ export default function AppNav({ minimal = false }: { minimal?: boolean }) {
       {user && (
         <div className="bi-actions">
           {!minimal && (
-            <button
-              type="button"
-              className="ap-post"
-              aria-disabled="true"
-              onClick={() =>
-                notify.info({
-                  id: 'post-soon',
-                  title: 'Posting opens soon.',
-                  message: "The form is being built. You'll hang your first idea from here.",
-                })
-              }
-            >
+            <Link className="ap-post" to="/new-idea">
               <PlusIcon />
               <span className="ap-post-label">Post an idea</span>
               <span className="ap-post-short">Post</span>
-              <span className="ap-soon">Soon</span>
-            </button>
+            </Link>
           )}
 
           <div className="ap-me-wrap" ref={wrap}>

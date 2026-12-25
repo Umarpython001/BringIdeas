@@ -19,7 +19,7 @@ const STEPS: Step[] = [
     fill: 'pink',
     title: ['Hand-', 'made.'],
     line: 'Ideas people type themselves.',
-    body: 'The campus fix, the app, the society that should exist. Every idea a person posts carries this stamp and their name. Posting opens soon.',
+    body: 'The campus fix, the app, the society that should exist. Every idea a person posts carries this stamp and their name.',
   },
   {
     fill: 'teal',
