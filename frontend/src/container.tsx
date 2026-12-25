@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import AppNav from './app_shell/AppNav';
+import { useSession } from './session/SessionContext';
 import './container.css';
 
 interface MainLayoutProps {
@@ -18,7 +19,11 @@ const WAITLIST_MODE = import.meta.env.VITE_WAITLIST_MODE === 'on';
 const APP_ROUTES = ['/home', '/new-idea', '/profile', '/settings', '/welcome'];
 
 function Container({ children }: MainLayoutProps) {
+
   const { pathname } = useLocation();
+
+  const { status } = useSession();
+
   const appRoute = APP_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
   if (appRoute) {
@@ -40,6 +45,10 @@ function Container({ children }: MainLayoutProps) {
           {WAITLIST_MODE ? (
             <Link className="bi-chip bi-chip-ink" to="/signup">
               Join the list
+            </Link>
+          ) : status === 'loading' ? null : status === 'signed-in' ? (
+            <Link className="bi-chip bi-chip-ink" to="/home">
+              Go to the wall
             </Link>
           ) : (
             <>
