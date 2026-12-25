@@ -12,6 +12,7 @@ import {
   type IdeaTag,
 } from '../../services/ideasService';
 import { notify } from '../../notifications/notify';
+import { clearDraft, readDraft, saveDraft } from '../../session/ideaDraft';
 import { useSession } from '../../session/SessionContext';
 import { HandMark } from '../home_page/marks';
 import '../auth_pages/auth.css';
@@ -74,11 +75,14 @@ export default function NewIdeaPage() {
 
   const navigate = useNavigate();
 
-  const [title, setTitle] = useState('');
+  // Text they'd already typed before a reload or a lost session, if any.
+  const [draft] = useState(() => readDraft(user?.id));
 
-  const [body, setBody] = useState('');
+  const [title, setTitle] = useState(draft?.title ?? '');
 
-  const [tags, setTags] = useState<IdeaTag[]>([]);
+  const [body, setBody] = useState(draft?.body ?? '');
+
+  const [tags, setTags] = useState<IdeaTag[]>(draft?.tags ?? []);
 
   const [picture, setPicture] = useState<Picture | null>(null);
 
@@ -104,6 +108,19 @@ export default function NewIdeaPage() {
 
     return () => URL.revokeObjectURL(pictureUrl);
   }, [pictureUrl]);
+
+  // Save the text as they type.
+  const userId = user?.id;
+
+  useEffect(() => {
+
+    if (!userId) return;
+
+    if (title || body || tags.length > 0) saveDraft({ userId, title, body, tags });
+
+    else clearDraft();
+
+  }, [userId, title, body, tags]);
 
   const setError = (field: Field, message?: string) =>
     setErrors((current) => ({ ...current, [field]: message }));
@@ -220,7 +237,7 @@ export default function NewIdeaPage() {
         title: "Your idea didn't post.",
         message:
           code === 401
-            ? 'Your session ended. Copy your text, then sign in again.'
+            ? 'Sign in again, then post it. Your text is saved.'
             : code === 422 && imagePath
               ? "Ideas with pictures can't be saved right now. Remove the picture and post again."
               : code
@@ -232,6 +249,8 @@ export default function NewIdeaPage() {
 
       return;
     }
+
+    clearDraft();
 
     notify.success({ id: 'post-idea', title: 'Your idea is on the wall.' });
 
