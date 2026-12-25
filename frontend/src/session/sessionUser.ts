@@ -36,12 +36,6 @@ export function toSessionUser(user: User): SessionUser {
   const initials =
     ((firstName[0] ?? '') + (lastName[0] ?? '')).toUpperCase() || username.slice(0, 2).toUpperCase();
 
-
-
-  console.log("THIS IS WHAT THE toSessionUser FUNCTION RETURNS AS USER 🤔🤔🤔:", user);
-
-
-
   return {
     id: user.id,
     email,
