@@ -34,11 +34,7 @@ export async function signUpUser(userData: SignUpData) {
     throw new Error(error.message);
     return null;
   }
-
-  console.log("")
-  console.log("")
-  console.log("")
-
+  
   const {user, session} = data;
 
 
@@ -47,7 +43,32 @@ export async function signUpUser(userData: SignUpData) {
     return null;
   }
   
-  console.log("THIS IS WHAT THE SIGNUP FUNCTION RETURNS AS DATA 🤔🤔🤔:", data);
+  return data;
+}
+
+
+export async function signInUser(email: string, password: string) {
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+  email: email.trim(),
+  password: password,
+  });
+
+  if (error) {
+
+    console.log(error)
+
+    throw new Error(error.message);
+    return null;
+  }
+
+  console.log('signInUser data:', data);
+
+  if(!user && !session) {
+    throw new Error("User and session are null");
+    return null;
+  }
 
   return data;
+
 }
