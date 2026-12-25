@@ -127,7 +127,7 @@ function GuessExample() {
 }
 
 export default function WelcomePage() {
-  const { status, user } = useSession();
+  const { status, user, ended } = useSession();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const heading = useRef<HTMLHeadingElement | null>(null);
@@ -144,7 +144,7 @@ export default function WelcomePage() {
   }, [step]);
 
   if (status === 'loading') return <div className="wk-loading" aria-busy="true" />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to={ended === 'chosen' ? '/' : '/login'} replace />;
   if (hasOnboarded(user.id)) return <Navigate to="/home" replace />;
 
   const current = STEPS[step];
