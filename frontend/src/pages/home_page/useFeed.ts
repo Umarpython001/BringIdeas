@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import { fetchIdeas } from '../../services/ideasService';
 import type { Idea, IdeaSort } from '../../services/ideasService';
-import { notify } from '../../notifications/notify';
 
 
 // ─────────────────────────────────────────────────────────────
@@ -22,6 +21,7 @@ export interface Feed {
   // Cursor pagination.
   hasMore: boolean;       // is there another page?
   loadingMore: boolean;   // is that page on its way?
+  moreFailed: boolean;    // did the last try for that page fail?
   loadMore: () => void;   // go and get it
 
   // true = sample posters, stamped PREVIEW. false = real ideas.
@@ -59,13 +59,15 @@ export function useFeed(filter: FeedFilter, sort: IdeaSort, sessionStatus: strin
 
   const [loadingMore, setLoadingMore] = useState(false);
 
+  const [moreFailed, setMoreFailed] = useState(false);
+
   // Goes up by 1 each time we start a new list (new filter, sort or retry).
   // Every request notes the number it started with. If the number has changed
   // by the time the answer arrives, that answer is old and we ignore it.
   const listNumber = useRef(0);
 
-  // A lock for "Load more". State only updates on the next redraw, so a fast
-  // double-click could get past `loadingMore`. A ref changes immediately.
+  // A lock for loading more. State only updates on the next redraw, so two
+  // quick calls could get past `loadingMore`. A ref changes immediately.
   const moreLocked = useRef(false);
 
 
@@ -83,6 +85,7 @@ export function useFeed(filter: FeedFilter, sort: IdeaSort, sessionStatus: strin
 
       setStatus('loading');
       setLoadingMore(false);
+      setMoreFailed(false);
       moreLocked.current = false;
 
       try {
@@ -117,8 +120,9 @@ export function useFeed(filter: FeedFilter, sort: IdeaSort, sessionStatus: strin
   }
 
 
-  // --- "Load more" button ---
-  // Gets the next page and adds it to the end of the list.
+  // --- Next page ---
+  // Gets the next page and adds it to the end of the list. Home.tsx calls this
+  // when the reader gets near the bottom.
 
   async function loadMore() {
 
@@ -129,6 +133,8 @@ export function useFeed(filter: FeedFilter, sort: IdeaSort, sessionStatus: strin
     const myNumber = listNumber.current;
 
     setLoadingMore(true);
+
+    setMoreFailed(false);
 
     try {
       const page = await fetchIdeas(WALL_FOR_FILTER[filter], sort, nextCursor);
@@ -143,7 +149,9 @@ export function useFeed(filter: FeedFilter, sort: IdeaSort, sessionStatus: strin
       if (myNumber !== listNumber.current) return;
 
       console.error('Could not load more ideas:', error);
-      notify.error({ title: "More ideas didn't load.", message: 'Try again in a moment.' });
+
+      // Home.tsx shows a "Try again" button when this is true.
+      setMoreFailed(true);
 
     }
 
@@ -161,6 +169,7 @@ export function useFeed(filter: FeedFilter, sort: IdeaSort, sessionStatus: strin
 
     hasMore: nextCursor !== null,
     loadingMore,
+    moreFailed,
     loadMore,
 
     preview: false,

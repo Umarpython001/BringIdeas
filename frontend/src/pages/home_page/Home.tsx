@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import type { GameRound, GuessResult, IdeaSort, Wall } from '../../services/ideasService';
 import { useSession } from '../../session/SessionContext';
@@ -60,6 +60,44 @@ export default function HomePage() {
   const [firstVisit, setFirstVisit] = useState(() => (user ? !hasSeenWall(user.id) : false));
 
   const feed = useFeed(show === 'play' ? 'all' : show, sort, status);
+
+  // --- Infinite scroll ---
+  // An empty div sits under the last idea. When it gets close to the screen,
+  // we ask for the next page.
+
+  const bottom = useRef<HTMLDivElement | null>(null);
+
+  // False while a page is loading, so we never ask twice. Also false after a
+  // failure, so a bad connection doesn't make us retry forever.
+  const canLoadMore =
+    show !== 'play' && feed.status === 'ready' && feed.hasMore && !feed.loadingMore && !feed.moreFailed;
+
+  // useEffectEvent always runs the newest loadMore (with the newest cursor),
+  // without having to restart the effect below on every redraw.
+  const onNearBottom = useEffectEvent(() => {
+
+    feed.loadMore();
+  });
+
+  useEffect(() => {
+
+    if (!canLoadMore || !bottom.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+
+        if (entries.some((entry) => entry.isIntersecting)) onNearBottom();
+      },
+      { rootMargin: '600px' },   // start 600px early, so the ideas are usually there in time
+    );
+
+    observer.observe(bottom.current);
+
+    // Stop watching. When the page has loaded, canLoadMore turns true again and
+    // a new observer starts. If the div is still close, it loads another page.
+    return () => observer.disconnect();
+
+  }, [canLoadMore]);
 
   // The game only has sample rounds until its endpoints exist, so they never
   // mix with real ideas.
@@ -157,13 +195,24 @@ export default function HomePage() {
     wall = (
       <>
         <div className="fd-grid">{cards}</div>
-        <div className="fd-end">
-          {show !== 'play' && feed.hasMore ? (
-            <button type="button" className="fd-btn-ink" onClick={feed.loadMore} disabled={feed.loadingMore}>
-              {feed.loadingMore ? 'Loading more…' : 'Load more ideas'}
-            </button>
+
+        <div ref={bottom} aria-hidden="true" />
+
+        <div className="fd-end" role="status">
+          {show === 'play' ? (
+            <p>That's every round for now.</p>
+          ) : feed.moreFailed ? (
+            <div className="fd-more-failed">
+              <p>More ideas didn't load.</p>
+
+              <button type="button" className="fd-btn-ink" onClick={feed.loadMore}>
+                Try again
+              </button>
+            </div>
+          ) : feed.hasMore ? (
+            <p>Loading more ideas…</p>
           ) : (
-            <p>{show === 'play' ? "That's every round for now." : "That's the whole wall for now."}</p>
+            <p>That's the whole wall for now.</p>
           )}
         </div>
       </>
