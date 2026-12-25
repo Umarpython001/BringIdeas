@@ -6,6 +6,7 @@ import LandingPage from './pages/landing_page/LandingPage.tsx'
 import NotFound from './pages/404/NotFound.tsx'
 import WaitlistPage from './pages/auth_pages/waitlist_page/WaitlistPage.tsx'
 import WelcomePage from './pages/welcome_page/WelcomePage.tsx'
+import NewIdeaPage from './pages/new_idea_page/NewIdeaPage.tsx'
 import ProfilePage from './pages/profile_page/ProfilePage.tsx'
 import SettingsPage from './pages/settings_page/SettingsPage.tsx'
 // import DashBoard from './pages/DashBoard.tsx'
@@ -42,6 +43,7 @@ function App() {
               />
               <Route path="/welcome" element={<WelcomePage />} />
               <Route path="/home" element={<RequireSession><HomePage /></RequireSession>} />
+              <Route path="/new-idea" element={<RequireSession><NewIdeaPage /></RequireSession>} />
               <Route path="/profile" element={<RequireSession><ProfilePage /></RequireSession>} />
               <Route path="/settings" element={<RequireSession><SettingsPage /></RequireSession>} />
               <Route path="*" element={<NotFound />} />

@@ -15,7 +15,7 @@ interface MainLayoutProps {
 // drop the marketing footer.
 const WAITLIST_MODE = import.meta.env.VITE_WAITLIST_MODE === 'on';
 
-const APP_ROUTES = ['/home', '/profile', '/settings', '/welcome'];
+const APP_ROUTES = ['/home', '/new-idea', '/profile', '/settings', '/welcome'];
 
 function Container({ children }: MainLayoutProps) {
   const { pathname } = useLocation();

@@ -1,0 +1,299 @@
+/* Post an idea: calm form on paper, the poster it becomes on a teal mural.
+   Fields and the slab button come from auth.css, the poster from feed.css,
+   tokens from container.css. */
+
+.ni {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 56fr 44fr;
+}
+
+/* ── The form ────────────────────────────────────────────────────── */
+
+.ni-side {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(28px, 4vw, 52px) clamp(18px, 4.5vw, 64px) clamp(40px, 5vw, 72px);
+}
+
+.ni-form {
+  width: min(600px, 100%);
+}
+
+.ni-fields {
+  min-width: 0;
+  margin: 26px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.ni-group {
+  min-width: 0;
+  margin: 0 0 26px;
+  padding: 0;
+  border: 0;
+}
+
+.ni-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ni .au-label {
+  float: none;
+  width: auto;
+  line-height: 1.5;
+}
+
+.ni-count {
+  font-size: 13px;
+  color: var(--bi-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-count.is-over {
+  color: var(--bi-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--bi-pink);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+
+.ni-hint {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--bi-ink-soft);
+}
+
+/* 16px stops iPhones zooming in when a field is tapped. */
+.ni .au-field {
+  font-size: 16px;
+}
+
+.ni-textarea {
+  display: block;
+  min-height: 150px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* ── Picture ─────────────────────────────────────────────────────── */
+
+.ni-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 18px;
+  border: 2.5px dashed var(--bi-ink);
+  border-radius: 6px;
+  transition: background-color 0.15s ease-out;
+}
+
+.ni-drop.has-picture {
+  padding: 12px;
+  border-style: solid;
+  background: var(--bi-paper-hi);
+}
+
+.ni-drop.is-bad {
+  border-color: var(--bi-pink);
+}
+
+.ni-drop.is-over {
+  background: var(--bi-marigold);
+}
+
+/* Hidden from view but still focusable; the label below is what you see. */
+.ni-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.ni-pick,
+.ni-remove {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2.5px solid var(--bi-ink);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bi-ink);
+  font-family: var(--bi-sans);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out;
+}
+
+.ni-pick:hover,
+.ni-remove:hover {
+  background: var(--bi-marigold);
+}
+
+.ni-file:focus-visible ~ .ni-pick {
+  outline: 3px solid var(--bi-ink);
+  outline-offset: 2px;
+}
+
+.ni-drop-note {
+  font-size: 15px;
+  color: var(--bi-ink-soft);
+}
+
+.ni-drop.is-over .ni-drop-note {
+  color: var(--bi-ink);
+}
+
+.ni-thumb {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border: 2px solid var(--bi-ink);
+  border-radius: 4px;
+}
+
+.ni-filename {
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+/* ── Tags ────────────────────────────────────────────────────────── */
+
+.ni-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ni-tag {
+  position: relative;
+  cursor: pointer;
+}
+
+.ni-tag input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.ni-tag span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2.5px solid var(--bi-ink);
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.ni-tag:hover span {
+  background: var(--bi-marigold);
+}
+
+.ni-tag input:checked + span {
+  background: var(--bi-ink);
+  color: var(--bi-paper-hi);
+}
+
+.ni-tag input:focus-visible + span {
+  outline: 3px solid var(--bi-ink);
+  outline-offset: 2px;
+}
+
+/* While it posts, everything in the form is off. */
+.ni-fields:disabled .ni-drop,
+.ni-fields:disabled .ni-tag-list {
+  opacity: 0.55;
+}
+
+.ni-fields:disabled :is(.ni-pick, .ni-remove, .ni-tag) {
+  cursor: progress;
+  pointer-events: none;
+}
+
+/* ── The mural ───────────────────────────────────────────────────── */
+
+.ni-mural {
+  position: relative;
+  min-width: 0;
+  padding: clamp(56px, 8vw, 104px) clamp(24px, 4vw, 64px) 72px;
+  border-left: var(--bi-line);
+  background: var(--bi-teal);
+  /* clip, not hidden: hidden would stop the poster from sticking. */
+  overflow: clip;
+}
+
+/* The poster stays in view while a long form scrolls. */
+.ni-hang {
+  position: sticky;
+  top: 124px;
+  z-index: 1;
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.ni-poster {
+  --tilt: -1.2deg;
+  min-height: 260px;
+}
+
+.ni-blank {
+  color: var(--bi-ink-soft);
+}
+
+.ni-poster-image {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  margin-top: 14px;
+  object-fit: cover;
+  border: 2.5px solid var(--bi-ink);
+  border-radius: 4px;
+}
+
+.ni-blob {
+  background: var(--bi-marigold);
+}
+
+@media (max-width: 900px) {
+  .ni {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ni-mural {
+    padding-block: 52px 64px;
+    border-left: 0;
+    border-top: var(--bi-line);
+  }
+
+  .ni-hang {
+    position: static;
+  }
+}
+
+/* Phones: the file name takes the rest of the first row, so Change and
+   Remove sit together on the next one. */
+@media (max-width: 560px) {
+  .ni-filename {
+    flex-basis: calc(100% - 74px);
+  }
+}
