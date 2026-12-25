@@ -39,11 +39,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 const storedUserId = localStorage.getItem('userId');
 
                 if (storedUserId) {
-                    console.log("Stored user ID found, fetching profile...", storedUserId);
+                    // console.log("Stored user ID found, fetching profile...", storedUserId);
                     const url_to_get_user = `http://127.0.0.1:8000/api/students/students/${storedUserId}`;
                     const response = await api.get(url_to_get_user);
 
-                    console.log("User profile fetched successfully:", response.data);
+                    // console.log("User profile fetched successfully:", response.data);
                     setUser(response.data);
                 }
             } catch (error) {
