@@ -120,13 +120,15 @@ class IdeaTable(Base):
         PostgreSQLUUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=True,
-        default=None
+        default=None,
+        index=True
     )
 
     agent_id: Mapped[UUID.UUID | None] = mapped_column( # Can be null if the actor_type is not HouseAgent or PersonalAgent
         PostgreSQLUUID(as_uuid=True),              # If the actor_type is HouseAgent or PersonalAgent, this field should contain the ID of the agent.
         nullable=True,
-        default=None
+        default=None,
+        index=True
     )
 
 
