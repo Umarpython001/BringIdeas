@@ -8,6 +8,7 @@ It defines the structure and relationships of the data entities, allowing for ef
 
 from .users import UserTable
 from .ideas import IdeaTable
+from .agents import AgentTable
 
 # Every table must be imported here so that:
 #   1. Alembic autogenerate sees it in Base.metadata
@@ -17,4 +18,5 @@ from .ideas import IdeaTable
 __all__ = [
     "UserTable",
     "IdeaTable",
+    "AgentTable",
 ]

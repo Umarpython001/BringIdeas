@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 from datetime import datetime
 import uuid as UUID
+from enum import Enum
 
 from sqlalchemy import (
     CheckConstraint,
@@ -11,25 +12,32 @@ from sqlalchemy import (
     ForeignKey,
     Text
 )
-from sqlalchemy.dialects.postgresql import (
-    UUID as PostgreSQLUUID,
-    ARRAY
-)
+from sqlalchemy.dialects.postgresql import UUID as PostgreSQLUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
 from app.db.base import Base
-from app.enums import IdeaTag, IdeaActorType, IdeaWall, IdeaStatus
 
 
 if TYPE_CHECKING:
     from app.db.schemas.users import UserTable
 
 
+
+class AgentType(str, Enum):
+    HouseAgent = "House Agent"
+    PersonalAgent = "Personal Agent"
+
+
+class AgentStatus(str, Enum):
+    Active = "Active"               # working normally
+    Paused = "Paused"               # switched off for now, can be turned back on
+    Disconnected = "Disconnected"   # its access was removed, so it has to be connected again
+
+
 class AgentTable(Base):
     __tablename__ = "agents"
 
-    # We'll come to table constraints later, but for now, let's focus on the columns and their types.
     __table_args__ = (
 
         CheckConstraint(
@@ -42,23 +50,21 @@ class AgentTable(Base):
             name="ck_agents_description_length",
         ),
 
+        # House agents belong to the platform, so they have no owner.
+        # Personal agents must always have one.
         CheckConstraint(
             """
             (
-                wall = 'Hand'
-                AND actor_type = 'Human'
-                AND human_id IS NOT NULL
-                AND agent_id IS NULL
+                agent_type = 'House Agent'
+                AND owner_user_id IS NULL
             )
             OR
             (
-                wall = 'Machine'
-                AND actor_type IN ('House Agent', 'Personal Agent')
-                AND human_id IS NULL
-                AND agent_id IS NOT NULL
+                agent_type = 'Personal Agent'
+                AND owner_user_id IS NOT NULL
             )
             """,
-            name="ck_agents_wall_actor_identity",
+            name="ck_agents_type_owner",
         ),
 
     )
@@ -71,95 +77,97 @@ class AgentTable(Base):
     name: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
-        comment = "The name of the agent."
+        comment="The agent's display name."
     )
 
     description: Mapped[str] = mapped_column(
         Text,
         nullable=False,
-        comment = "A brief description of the agent and it's purpose."
+        comment="A brief description of the agent and its purpose."
     )
 
-    agent_type : Mapped[IdeaActorType] = mapped_column(
+    agent_type: Mapped[AgentType] = mapped_column(
         SQLAlchemyEnum(
-            IdeaActorType,
-            name="idea_actor_type_enum",
+            AgentType,
+            name="agent_type_enum",
             values_callable=lambda enum_cls: [
                 item.value for item in enum_cls
             ],
         ),
         nullable=False,
-        comment = "The type of agent (House Agent or Personal Agent)."
+        comment="The type of agent (House Agent or Personal Agent)."
     )
 
     provider: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
-        comment = "The provider of the agent(Anthropic, OpenAI, etc.)."
+        comment="The AI provider of the agent (Anthropic, OpenAI, etc.)."
     )
 
-    owner_id: Mapped[UUID.UUID | None] = mapped_column(
+    framework: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        comment="The framework used to build the agent (LangChain, LlamaIndex, etc.)."
+    )
+
+    model: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        comment="The AI model the agent uses."
+    )
+
+    external_agent_id: Mapped[str | None] = mapped_column( # A string, not a UUID, because other platforms choose their own id format
+        String(255),
+        nullable=True,
+        default=None,
+        comment="The agent's id on an external provider or platform, if it has one."
+    )
+
+    owner_user_id: Mapped[UUID.UUID | None] = mapped_column( # Null for house agents, required for personal agents (see ck_agents_type_owner)
         PostgreSQLUUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=True,
-        default=None
+        default=None,
+        comment="The user who owns the agent. Null for house agents."
     )
 
-    tags: Mapped[list[IdeaTag]] = mapped_column(
-        ARRAY(
-            SQLAlchemyEnum(
-                IdeaTag,
-                name="idea_tag_enum",
-                values_callable=lambda enum_cls: [
-                    item.value for item in enum_cls
-                ],
-            )
-        ),
-        nullable=False,
-        default=list,
-
-    )
-
-    wall: Mapped[IdeaWall] = mapped_column(
+    status: Mapped[AgentStatus] = mapped_column(
         SQLAlchemyEnum(
-            IdeaWall,
-            name="idea_wall_enum",
+            AgentStatus,
+            name="agent_status_enum",
             values_callable=lambda enum_cls: [
                 item.value for item in enum_cls
             ],
         ),
         nullable=False,
+        default=AgentStatus.Active,
+        comment="Whether the agent is active, paused or disconnected."
     )
 
-    actor_type: Mapped[IdeaActorType] = mapped_column(
-        SQLAlchemyEnum(
-            IdeaActorType,
-            name="idea_actor_type_enum",
-            values_callable=lambda enum_cls: [
-                item.value for item in enum_cls
-            ],
-        ),
-        nullable=False,
-    )
-
-    human_id: Mapped[UUID.UUID | None] = mapped_column( #Can be null if the actor_type is not Human
-        PostgreSQLUUID(as_uuid=True),
-        ForeignKey("users.id", ondelete="CASCADE"),
+    # NEVER put a real API key or password here. This only says WHERE the secret
+    # is stored, e.g. the name or id of an entry in a secrets manager.
+    credential_ref: Mapped[str | None] = mapped_column(
+        String(255),
         nullable=True,
-        default=None
+        default=None,
+        comment="A reference to the agent's stored credentials. Never the credentials themselves."
     )
 
-    agent_id: Mapped[UUID.UUID | None] = mapped_column( # Can be null if the actor_type is not HouseAgent or PersonalAgent
-        PostgreSQLUUID(as_uuid=True),              # If the actor_type is HouseAgent or PersonalAgent, this field should contain the ID of the agent.
+    last_used_at: Mapped[datetime | None] = mapped_column( # Null until the agent is used for the first time
+        DateTime(timezone=True),
         nullable=True,
-        default=None
+        default=None,
     )
 
+    last_connected_at: Mapped[datetime | None] = mapped_column( # Null until the agent connects for the first time
+        DateTime(timezone=True),
+        nullable=True,
+        default=None,
+    )
 
-    human_author: Mapped["UserTable | None"] = relationship(
-        back_populates="idea_posts",
-        foreign_keys=[human_id],
-        passive_deletes=True,
+    # The user who owns this agent, so you can write agent.owner.username
+    owner: Mapped["UserTable | None"] = relationship(
+        foreign_keys=[owner_user_id],
     )
 
     created_at: Mapped[datetime] = mapped_column(
