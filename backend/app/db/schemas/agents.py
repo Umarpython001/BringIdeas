@@ -21,6 +21,7 @@ from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.db.schemas.users import UserTable
+    from app.db.schemas.ideas import IdeaTable
 
 
 
@@ -97,6 +98,12 @@ class AgentTable(Base):
         nullable=False,
         comment="The type of agent (House Agent or Personal Agent)."
     )
+
+    idea_posts: Mapped[list["IdeaTable"]] = relationship(
+            back_populates="agent_author",
+            foreign_keys="[IdeaTable.agent_id]",
+            passive_deletes=True,
+    ) 
 
     provider: Mapped[str] = mapped_column(
         String(255),
