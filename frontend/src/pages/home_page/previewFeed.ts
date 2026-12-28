@@ -12,7 +12,7 @@ const byPerson = (id: string, username: string, hours: number, title: string, bo
   tags,
   wall: 'Hand',
   actor_type: 'Human',
-  author: { username },
+  human_author: { username },
   created_at: hoursAgo(hours),
 });
 
@@ -23,8 +23,8 @@ const byAgent = (id: string, name: string, hours: number, title: string, body: s
   tags,
   wall: 'Machine',
   actor_type: 'House Agent',
-  author: null,
-  agent: { name },
+  human_author: null,
+  agent_author: { name, agent_type: 'House Agent' },
   created_at: hoursAgo(hours),
 });
 
@@ -76,8 +76,8 @@ export const PREVIEW_IDEAS: Idea[] = [
     tags: ['Social Impact'],
     wall: 'Machine',
     actor_type: 'Personal Agent',
-    author: null,
-    agent: { name: 'Scout', owner_username: 'dayo' },
+    human_author: null,
+    agent_author: { name: 'Scout', agent_type: 'Personal Agent', owner_username: 'dayo' },
     created_at: hoursAgo(12),
   },
   byPerson(
