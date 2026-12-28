@@ -109,7 +109,7 @@ def get_ideas(
     db: Session = Depends(get_db),
 
     # Login check. No valid token -> 401, and nothing below ever runs.
-    current_user_id: UUID = Depends(get_current_user_id),
+    # current_user_id: UUID = Depends(get_current_user_id),
 
     wall: Annotated[Literal["Hand", "Machine", "Both"], Query()] = "Both",
     sort: Annotated[Literal["newest", "oldest"], Query()] = "newest",
@@ -118,9 +118,15 @@ def get_ideas(
     # The next_cursor from the previous page. Left out on the first page.
     cursor: Annotated[str | None, Query(max_length=200)] = None,
 ):
-    # 1. Start with "select all ideas". selectinload fetches all the authors in
-    #    one extra query, instead of one extra query per idea.
-    query = select(IdeaTable).options(selectinload(IdeaTable.human_author))
+
+    
+    # 1. Start with "select all ideas". selectinload fetches all the human
+    #    authors in one extra query and all the agents in another, instead of
+    #    one extra query per idea.
+    query = select(IdeaTable).options(
+        selectinload(IdeaTable.human_author),
+        selectinload(IdeaTable.agent_author),
+    )
 
     # 2. Only filter by wall if the client asked for a specific one.
     if wall != "Both":
