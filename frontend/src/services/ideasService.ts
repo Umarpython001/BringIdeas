@@ -11,6 +11,8 @@ export type Wall = 'Hand' | 'Machine';
 
 export type ActorType = 'Human' | 'House Agent' | 'Personal Agent';
 
+export type AgentType = 'House Agent' | 'Personal Agent';
+
 export type IdeaSort = 'newest' | 'oldest';
 
 
@@ -25,11 +27,16 @@ export interface Idea {
   actor_type: ActorType;
 
   // The person who posted it. null when an agent posted it.
-  author: { id?: string; username: string } | null;
+  human_author: { id?: string; username: string } | null;
 
-  // The agent that posted it. The backend only sends agent_id for now.
-  agent_id?: string | null;
-  agent?: { name: string; owner_username?: string | null } | null;
+  // The agent that posted it. null when a person posted it.
+  // The backend doesn't send owner_username yet. Personal agents will need it.
+  agent_author?: {
+    id?: string;
+    name: string;
+    agent_type: AgentType;
+    owner_username?: string | null;
+  } | null;
 
   created_at: string;
   updated_at?: string;
