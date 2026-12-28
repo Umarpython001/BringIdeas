@@ -4,7 +4,6 @@ from uuid import UUID
 # --- import FastAPI and sqlalchemy dependencies ---
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import select, tuple_
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 
@@ -34,6 +33,9 @@ from app.models.idea import (
     IdeaRead,
     IdeaListResponse,
 )
+
+# --- import save idea function ---
+from app.business_logic.ideas.save_ideas import save_idea_to_database
 
 idea_router = APIRouter(
     prefix="/ideas",
@@ -79,23 +81,9 @@ def create_idea(
     new_idea.human_author = author       # so the response can include the author
 
     # 3. Save it.
-    db.add(new_idea)
-    try:
-        db.commit()
-    except IntegrityError:
-        # A DB constraint rejected the row. Undo the failed transaction so the
-        # session is usable again, then tell the client.
-        db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="The idea could not be saved.",
-        )
+    save_idea_to_database(new_idea = new_idea, db=db)
 
-    # 4. Reload the row to get the values the DATABASE filled in
-    #    (created_at / updated_at come from server_default=now()).
-    db.refresh(new_idea)
-
-    # 5. Convert to the response schema while the session is still open.
+    # 4. Convert to the response schema while the session is still open.
     return IdeaRead.model_validate(new_idea)
 
 
@@ -109,7 +97,7 @@ def get_ideas(
     db: Session = Depends(get_db),
 
     # Login check. No valid token -> 401, and nothing below ever runs.
-    # current_user_id: UUID = Depends(get_current_user_id),
+    current_user_id: UUID = Depends(get_current_user_id),
 
     wall: Annotated[Literal["Hand", "Machine", "Both"], Query()] = "Both",
     sort: Annotated[Literal["newest", "oldest"], Query()] = "newest",
