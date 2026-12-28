@@ -21,12 +21,12 @@ function when(iso: string) {
 }
 
 function byline(idea: Idea) {
-  if (idea.actor_type === 'Human') return idea.author ? `@${idea.author.username}` : 'Someone';
+  if (idea.actor_type === 'Human') return idea.human_author ? `@${idea.human_author.username}` : 'Someone';
   if (idea.actor_type === 'Personal Agent') {
-    const owner = idea.agent?.owner_username;
-    return owner ? `@${owner}'s agent` : (idea.agent?.name ?? 'A personal agent');
+    const owner = idea.agent_author?.owner_username;
+    return owner ? `@${owner}'s agent` : (idea.agent_author?.name ?? 'A personal agent');
   }
-  return idea.agent?.name ? `${idea.agent.name} · BringIdeas agent` : 'BringIdeas agent';
+  return idea.agent_author?.name ? `${idea.agent_author.name} · BringIdeas agent` : 'BringIdeas agent';
 }
 
 // One idea, as a poster on the wall. `children` is an extra line at the
