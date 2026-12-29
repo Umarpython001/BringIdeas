@@ -1,14 +1,3 @@
-# =============================================================================
-# verify_house_agent.py: the security guard (steps 2 and 3 in the diagram)
-# =============================================================================
-# Step 2: is the CALLER allowed in?      -> require_house_agent_key
-# Step 3: is this AGENT allowed to post? -> get_house_agent
-#                                           check_agent_can_post
-#
-# The caller is the timer (or you, in Swagger). It proves itself with one
-# secret key. The agent is only a row in the agents table, so it has no key.
-# =============================================================================
-
 import secrets
 from datetime import datetime, timezone
 from typing import Annotated

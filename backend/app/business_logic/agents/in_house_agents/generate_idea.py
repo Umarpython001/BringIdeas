@@ -1,14 +1,3 @@
-# =============================================================================
-# generate_idea.py: the writer (steps 4 and 5 in the diagram)
-# =============================================================================
-# Step 4: get_recent_titles -> what has this agent already posted?
-#         build_messages    -> write the instructions for the AI
-# Step 5: generate_idea     -> send them to Groq and get an idea back
-#
-# This file only GETS an idea. It doesn't decide if the idea is good
-# (check_idea.py does that) and it doesn't save anything.
-# =============================================================================
-
 import json
 import logging
 
