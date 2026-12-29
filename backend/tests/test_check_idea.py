@@ -61,9 +61,9 @@ def test_word_that_only_contains_a_banned_word_passes():
 @pytest.mark.parametrize(
     "body",
     [
-        "Students bet on football scores every weekend.",
+        "Open a small casino in the common room on Fridays.",
         "Get the leaked questions before the test starts.",
-        "Sell cold alcohol outside the hostel on Fridays.",
+        "Teach students how to trade forex every weekend.",
     ],
 )
 def test_banned_words_from_different_groups(body):

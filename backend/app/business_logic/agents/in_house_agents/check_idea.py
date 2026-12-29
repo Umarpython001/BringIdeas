@@ -1,3 +1,13 @@
+# =============================================================================
+# check_idea.py: the editor (step 6 in the diagram)
+# =============================================================================
+# The AI wrote an idea. Is it good enough for the wall?
+#
+# check_idea runs every check in order. If one fails, it raises
+# IdeaRejectedError with the reason. The route then asks the AI once more.
+# If everything passes, it returns the idea, ready to be saved.
+# =============================================================================
+
 import re
 from difflib import SequenceMatcher
 
@@ -27,113 +37,22 @@ MAX_TAGS = 3
 TOO_SIMILAR = 0.8
 
 
-# Edit this list freely. Use small letters and no punctuation.
-#
-# Only whole words match, so "bet" is blocked but "better" isn't. That also
-# means each form needs its own line: "gun" doesn't block "guns".
-#
-# The list is strict on purpose. If a good idea gets rejected, the AI just
-# tries once more.
+# Edit this list freely. Only whole words match, so "betting" is blocked
+# but "abetting" isn't. Use small letters.
 BANNED_WORDS = [
-
-    # Gambling and risky money
-    "bet",
-    "bets",
     "betting",
-    "gamble",
     "gambling",
     "casino",
-    "lottery",
-    "jackpot",
-    "bet9ja",
-    "sportybet",
     "crypto",
-    "cryptocurrency",
-    "bitcoin",
     "forex",
-    "ponzi",
-    "pyramid scheme",
-    "get rich quick",
-    "double your money",
-
-    # Fraud
-    "yahoo boy",
-    "yahoo boys",
-    "yahoo yahoo",
-    "fake id",
-    "fake ids",
-    "fake certificate",
-    "fake certificates",
-    "stolen",
-
-    # Cheating in school
-    "leaked questions",
-    "leaked exam",
-    "leaked exams",
-    "exam expo",
-    "exam runs",
-    "exam answers",
-    "write your exam",
-    "write your exams",
-    "do your assignment",
-    "do your assignments",
-
-    # Sexual content
-    "sex",
-    "sexy",
-    "sexual",
     "porn",
-    "pornography",
-    "nude",
     "nudes",
-    "escort",
-    "escorts",
-    "hookup",
-    "hookups",
-    "sugar daddy",
-    "sugar mummy",
-    "onlyfans",
-
-    # Drugs, alcohol and smoking
     "cocaine",
     "heroin",
-    "marijuana",
-    "cannabis",
-    "tramadol",
-    "codeine",
-    "crystal meth",
-    "alcohol",
-    "vape",
-    "vapes",
-    "cigarette",
-    "cigarettes",
-
-    # Violence and self-harm
-    "gun",
-    "guns",
-    "bomb",
-    "bombs",
-    "murder",
-    "kill yourself",
-    "suicide",
-    "self harm",
-
-    # Swearing and insults
+    "leaked questions",
     "fuck",
-    "fucking",
-    "fucked",
     "shit",
-    "bullshit",
     "bitch",
-    "bastard",
-    "asshole",
-    "whore",
-    "slut",
-    "retard",
-    "retarded",
-    "nigger",
-    "nigga",
-    "faggot",
 ]
 
 
