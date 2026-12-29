@@ -58,6 +58,27 @@ def test_word_that_only_contains_a_banned_word_passes():
     check_idea(make_idea(body="Abetting each other's bad habits is easy in a hostel."), old_titles=[])
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Students bet on football scores every weekend.",
+        "Get the leaked questions before the test starts.",
+        "Sell cold alcohol outside the hostel on Fridays.",
+    ],
+)
+def test_banned_words_from_different_groups(body):
+
+    with pytest.raises(IdeaRejectedError, match="banned word"):
+        check_idea(make_idea(body=body), old_titles=[])
+
+
+def test_similar_harmless_words_pass():
+
+    body = "A better alphabet game that begins with a skills class and a gunmetal shelf."
+
+    check_idea(make_idea(body=body), old_titles=[])
+
+
 def test_repeat_is_rejected():
 
     with pytest.raises(IdeaRejectedError):
