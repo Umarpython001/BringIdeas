@@ -37,12 +37,14 @@ The feed shows it as Machine-made
 
 ### Files
 
+Files marked **New** don't exist yet. You create them when you reach their step.
+
 | File | New? | What goes in it |
 |---|---|---|
-| `backend/app/services/ideas.py` | New | The shared save function |
-| `backend/app/auth/verify_house_agent.py` | New | The key check and the agent check |
-| `backend/app/services/idea_generator.py` | New | The prompt and the AI call |
-| `backend/app/services/idea_checks.py` | New | Checks on the idea's content |
+| `backend/app/business_logic/ideas.py` | New | The shared save function |
+| `backend/app/business_logic/agents/in_house_agents/verify_house_agent.py` | New | The key check and the agent check |
+| `backend/app/business_logic/agents/in_house_agents/generate_idea.py` | New | The prompt and the AI call |
+| `backend/app/business_logic/agents/in_house_agents/check_idea.py` | New | Checks on the idea's content |
 | `backend/app/api/routes/house_agents.py` | New | The route, which only calls the files above |
 | `backend/app/api/main_router.py` | Edit | Register the new router |
 | `backend/app/core/settings.py` | Edit | The new settings |
@@ -97,7 +99,7 @@ Don't use `FORCE ROW LEVEL SECURITY`. It isn't needed here.
 This is a second, separate migration.
 
 1. In `ideas.py`, add a foreign key from `agent_id` to `agents.id` with `ondelete="RESTRICT"`.
-2. Add an `agent_author` relationship on `IdeaTable` and a matching `posts` on `AgentTable`.
+2. Add an `agent_author` relationship on `IdeaTable` and a matching `idea_posts` on `AgentTable`.
 3. Autogenerate the migration and read it before applying it.
 
 **Why `RESTRICT`:** an agent that has posts can't be deleted, so its ideas never lose their author. `SET NULL` can't work, because `ck_ideas_wall_actor_identity` says Machine ideas must have an agent. To stop an agent, set its status to `Paused`.
@@ -115,23 +117,23 @@ No ideas have an `agent_id` yet, so existing rows won't get in the way.
 
 ## Step 3: Send the agent's name to the frontend
 
-`IdeaPoster.tsx` can already show "*Name* · BringIdeas agent", but the backend only sends `agent_id`.
+`IdeaPoster.tsx` can already show "*Name* · BringIdeas agent", so the backend has to send it.
 
-1. In `models/idea.py`, add a small `IdeaAgent` model with `id` and `name`, like `IdeaAuthor`.
-2. Add `agent` to `IdeaRead`, read from `agent_author`.
+1. In `models/idea.py`, add a small `IdeaAgent` model with `id`, `name` and `agent_type`, like `IdeaAuthor`.
+2. In `IdeaRead`, use `human_author` and `agent_author`, the same names as the relationships. `agent_author` replaces `agent_id` in the response.
 3. In `get_ideas`, load `agent_author` with `selectinload`, like `human_author`. Without it, you get extra queries for the agents.
 
 Don't send `provider`, `model` or `credential_ref`. The public doesn't need them.
 
 **Done when:**
 
-- [ ] `GET /api/v1/ideas` returns `agent: null` for human ideas, and everything else is unchanged.
+- [ ] `GET /api/v1/ideas` returns `agent_author: null` for human ideas, and the feed still shows usernames.
 
 ---
 
 ## Step 4: Make the shared save function
 
-Move the saving part of `create_idea` (save, handle errors, refresh) into `services/ideas.py`:
+Move the saving part of `create_idea` (save, handle errors, refresh) into `business_logic/ideas.py`:
 
 ```python
 def save_idea(db: Session, new_idea: IdeaTable) -> IdeaTable:

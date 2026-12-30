@@ -24,6 +24,7 @@ from app.enums import IdeaTag, IdeaActorType, IdeaWall, IdeaStatus
 
 if TYPE_CHECKING:
     from app.db.schemas.users import UserTable
+    from app.db.schemas.agents import AgentTable
 
 
 class IdeaTable(Base):
@@ -126,6 +127,7 @@ class IdeaTable(Base):
 
     agent_id: Mapped[UUID.UUID | None] = mapped_column( # Can be null if the actor_type is not HouseAgent or PersonalAgent
         PostgreSQLUUID(as_uuid=True),              # If the actor_type is HouseAgent or PersonalAgent, this field should contain the ID of the agent.
+        ForeignKey("agents.id", ondelete="RESTRICT"),
         nullable=True,
         default=None,
         index=True
@@ -136,6 +138,14 @@ class IdeaTable(Base):
         back_populates="idea_posts",
         foreign_keys=[human_id],
         passive_deletes=True,
+    )
+
+    agent_author: Mapped["AgentTable | None"] = relationship(
+
+        back_populates="idea_posts",
+        foreign_keys=[agent_id],
+        passive_deletes=True,
+
     )
 
     created_at: Mapped[datetime] = mapped_column(

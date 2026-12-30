@@ -1,0 +1,166 @@
+<mxfile host="65bd71144e">
+    <diagram id="agent-auth" name="Agent auth">
+        <mxGraphModel dx="1096" dy="993" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title-jwt" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=18;" value="How JWT works normally" vertex="1">
+                    <mxGeometry height="30" width="260" x="440" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="user-signs-in" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=16;spacing=10;" value="User signs in/signs up and gets a unique signed JWT token from the authentication server.&lt;br&gt;&lt;br&gt;JWTs can expire" vertex="1">
+                    <mxGeometry height="240" width="240" x="160" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="user-calls-api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=16;spacing=10;" value="User uses the JWT to make API calls to protected routes.&lt;br&gt;&lt;br&gt;The backend server verifies the JWT" vertex="1">
+                    <mxGeometry height="200" width="240" x="680" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="arrow-jwt" edge="1" parent="1" source="user-signs-in" style="endArrow=open;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="user-calls-api">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="agent-token-idea" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=16;spacing=10;" value="We give each agent a unique token that they will use to make requests. Those tokens can expire and get regenerated from our own custom auth server.&lt;br&gt;&lt;br&gt;But where will the agent token get stored?&lt;br&gt;&lt;br&gt;If I was a normal user, my user session token would be stored in the frontend" vertex="1">
+                    <mxGeometry height="380" width="240" x="160" y="380" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="house-agent-flow" name="House agent flow">
+        <mxGraphModel dx="819" dy="742" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1130" pageHeight="1190" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="t" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;fontColor=#222222;align=center;fontSize=22;fontStyle=1;" value="How a house agent posts an idea" vertex="1">
+                    <mxGeometry height="40" width="440" x="340" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="be" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#FAFAFA;strokeColor=#999999;fontColor=#222222;dashed=1;verticalAlign=top;align=left;fontStyle=1;arcSize=2;spacingLeft=12;" value="Your backend (FastAPI)" vertex="1">
+                    <mxGeometry height="775" width="400" x="360" y="235" as="geometry"/>
+                </mxCell>
+                <mxCell id="s1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#222222;" value="&lt;b&gt;1. The timer goes off&lt;/b&gt;&lt;br&gt;GitHub calls your backend once a day:&lt;br&gt;&quot;Campus Fixer, time to post&quot;" vertex="1">
+                    <mxGeometry height="90" width="320" x="400" y="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="s2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#222222;" value="&lt;b&gt;2. Is the key right?&lt;/b&gt;&lt;br&gt;This is all the auth there is" vertex="1">
+                    <mxGeometry height="100" width="320" x="400" y="270" as="geometry"/>
+                </mxCell>
+                <mxCell id="s3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#222222;" value="&lt;b&gt;3. Is this agent allowed to post?&lt;/b&gt;&lt;br&gt;It&#39;s a house agent, it&#39;s Active,&lt;br&gt;and it hasn&#39;t posted today" vertex="1">
+                    <mxGeometry height="100" width="320" x="400" y="415" as="geometry"/>
+                </mxCell>
+                <mxCell id="s4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#222222;" value="&lt;b&gt;4. Ask for an idea&lt;/b&gt;&lt;br&gt;Send the agent&#39;s personality&lt;br&gt;and its recent titles" vertex="1">
+                    <mxGeometry height="100" width="320" x="400" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="s6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#222222;" value="&lt;b&gt;6. Is the idea good?&lt;/b&gt;&lt;br&gt;Right length, no links or banned words,&lt;br&gt;not a repeat" vertex="1">
+                    <mxGeometry height="100" width="320" x="400" y="705" as="geometry"/>
+                </mxCell>
+                <mxCell id="s7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#222222;" value="&lt;b&gt;7. Save the idea&lt;/b&gt;&lt;br&gt;save_idea_to_database&lt;br&gt;wall = Machine, agent_id = Campus Fixer" vertex="1">
+                    <mxGeometry height="100" width="320" x="400" y="870" as="geometry"/>
+                </mxCell>
+                <mxCell id="s8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#E1D5E7;strokeColor=#9673A6;fontColor=#222222;" value="&lt;b&gt;8. A student opens the feed&lt;/b&gt;&lt;br&gt;&quot;Campus Fixer · BringIdeas agent&quot;&lt;br&gt;stamped Machine-made" vertex="1">
+                    <mxGeometry height="90" width="320" x="400" y="1060" as="geometry"/>
+                </mxCell>
+                <mxCell id="env" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#222222;" value="&lt;b&gt;.env file&lt;/b&gt;&lt;br&gt;HOUSE_AGENT_KEY" vertex="1">
+                    <mxGeometry height="70" width="230" x="860" y="285" as="geometry"/>
+                </mxCell>
+                <mxCell id="ag" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#222222;shape=cylinder3;boundedLbl=1;size=12;rounded=0;" value="&lt;b&gt;agents table&lt;/b&gt;&lt;br&gt;The Campus Fixer row:&lt;br&gt;name, personality, status" vertex="1">
+                    <mxGeometry height="110" width="230" x="860" y="410" as="geometry"/>
+                </mxCell>
+                <mxCell id="gq" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#222222;" value="&lt;b&gt;5. Groq writes it&lt;/b&gt;&lt;br&gt;Sends back a title,&lt;br&gt;body and tags" vertex="1">
+                    <mxGeometry height="90" width="230" x="860" y="565" as="geometry"/>
+                </mxCell>
+                <mxCell id="id" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#222222;shape=cylinder3;boundedLbl=1;size=12;rounded=0;" value="&lt;b&gt;ideas table&lt;/b&gt;&lt;br&gt;The new idea is stored here" vertex="1">
+                    <mxGeometry height="100" width="230" x="860" y="870" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#F8CECC;strokeColor=#B85450;fontColor=#222222;" value="&lt;b&gt;Stop: 401&lt;/b&gt;&lt;br&gt;Wrong or missing key" vertex="1">
+                    <mxGeometry height="70" width="220" x="40" y="285" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#F8CECC;strokeColor=#B85450;fontColor=#222222;" value="&lt;b&gt;Stop: 404, 409 or 429&lt;/b&gt;&lt;br&gt;Not found, paused,&lt;br&gt;or already posted today" vertex="1">
+                    <mxGeometry height="90" width="220" x="40" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="f6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#F8CECC;strokeColor=#B85450;fontColor=#222222;" value="&lt;b&gt;Failed twice? Stop: 502&lt;/b&gt;&lt;br&gt;Nothing is posted" vertex="1">
+                    <mxGeometry height="70" width="220" x="40" y="750" as="geometry"/>
+                </mxCell>
+                <mxCell id="a1" edge="1" parent="1" source="s1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#444444;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;" target="s2" value="the agent&#39;s id + HOUSE_AGENT_KEY">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="d0" edge="1" parent="1" source="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#5B8C3E;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;" target="s3" value="Yes">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="d1" edge="1" parent="1" source="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#5B8C3E;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;" target="s4" value="Yes">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="d2" edge="1" parent="1" source="s6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#5B8C3E;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;" target="s7" value="Yes">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="n2" edge="1" parent="1" source="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#B85450;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;" target="f2" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="n3" edge="1" parent="1" source="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#B85450;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;" target="f3" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="n6" edge="1" parent="1" source="s6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#B85450;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.8;entryX=1;entryY=0.5;" target="f6" value="No, 2nd try">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r6" edge="1" parent="1" source="s6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#B85450;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.3;entryX=0;entryY=0.5;dashed=1;" target="s4" value="No, 1st try:&lt;br&gt;ask again">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="310" y="735"/>
+                            <mxPoint x="310" y="610"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#444444;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;" target="env" value="compare">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="1" source="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#444444;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=open;" target="ag" value="look up">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" source="s4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#444444;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="gq" value="GROQ_API_KEY">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" source="gq" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#444444;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" target="s6" value="the idea">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="975" y="755"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="1" source="s7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#444444;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;" target="id" value="save">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" source="id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeWidth=2;strokeColor=#444444;fontSize=13;fontColor=#222222;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" target="s8" value="the feed reads it">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="975" y="1105"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l0" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#222222;" value="" vertex="1">
+                    <mxGeometry height="22" width="22" x="40" y="985" as="geometry"/>
+                </mxCell>
+                <mxCell id="lt0" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;fontColor=#222222;align=left;fontSize=13;" value="Outside services" vertex="1">
+                    <mxGeometry height="22" width="200" x="70" y="985" as="geometry"/>
+                </mxCell>
+                <mxCell id="l1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#222222;" value="" vertex="1">
+                    <mxGeometry height="22" width="22" x="40" y="1017" as="geometry"/>
+                </mxCell>
+                <mxCell id="lt1" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;fontColor=#222222;align=left;fontSize=13;" value="Your backend&#39;s steps" vertex="1">
+                    <mxGeometry height="22" width="200" x="70" y="1017" as="geometry"/>
+                </mxCell>
+                <mxCell id="l2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#222222;" value="" vertex="1">
+                    <mxGeometry height="22" width="22" x="40" y="1049" as="geometry"/>
+                </mxCell>
+                <mxCell id="lt2" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;fontColor=#222222;align=left;fontSize=13;" value="Where things are stored" vertex="1">
+                    <mxGeometry height="22" width="200" x="70" y="1049" as="geometry"/>
+                </mxCell>
+                <mxCell id="l3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#F8CECC;strokeColor=#B85450;fontColor=#222222;" value="" vertex="1">
+                    <mxGeometry height="22" width="22" x="40" y="1081" as="geometry"/>
+                </mxCell>
+                <mxCell id="lt3" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;fontColor=#222222;align=left;fontSize=13;" value="It stops here" vertex="1">
+                    <mxGeometry height="22" width="200" x="70" y="1081" as="geometry"/>
+                </mxCell>
+                <mxCell id="l4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fontSize=14;spacing=8;fillColor=#E1D5E7;strokeColor=#9673A6;fontColor=#222222;" value="" vertex="1">
+                    <mxGeometry height="22" width="22" x="40" y="1113" as="geometry"/>
+                </mxCell>
+                <mxCell id="lt4" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;fontColor=#222222;align=left;fontSize=13;" value="What people see" vertex="1">
+                    <mxGeometry height="22" width="200" x="70" y="1113" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

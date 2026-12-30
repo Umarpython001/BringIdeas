@@ -65,6 +65,23 @@ class Settings(BaseSettings):
         BeforeValidator(parse_cors_origins)
     ]
 
+
+    # --- HOUSE AGENTS ---
+    # Both keys can be missing, so the rest of the app still starts without them.
+    # Only the house agent route needs them, and it answers 503 if they're not set.
+
+    # The timer sends this key to prove it's allowed to make agents post.
+    HOUSE_AGENT_KEY: SecretStr | None = None
+
+    # Our backend sends this key to Groq, the AI that writes the ideas.
+    GROQ_API_KEY: SecretStr | None = None
+
+    # Free models change often, so the name lives here instead of in the code.
+    HOUSE_AGENT_MODEL: str = "openai/gpt-oss-120b"
+
+    # How many ideas each house agent can post per day.
+    HOUSE_AGENT_DAILY_LIMIT: int = Field(default=1, ge=0)
+
     # --- PYDANTIC SETTINGS CONTROLS ---
     model_config = SettingsConfigDict(
         # Looks for '.env' file in the execution directory root

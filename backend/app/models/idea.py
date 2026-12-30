@@ -10,6 +10,7 @@ from pydantic import (
     model_validator,
 )
 
+from ..db.schemas.agents import AgentType
 from ..enums import (
     IdeaTag,
     IdeaActorType,
@@ -117,26 +118,39 @@ class IdeaAuthor(BaseModel):
     username: str = Field(description="The author's username.")
 
 
+# A small public view of the agent that posted the idea.
+# Never add provider, model or credential_ref here: the feed is public-facing.
+
+class IdeaAgent(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID = Field(description="The agent's id.")
+
+    name: str = Field(description="The agent's display name.")
+
+    agent_type: AgentType = Field(description="House Agent (ours) or Personal Agent (added by a user).")
+
+
 # -----------------------------------------------
 # 4. NORMAL IDEA RESPONSE
 # -----------------------------------------------
 # from_attributes=True lets you do IdeaRead.model_validate(idea_row) directly
 # on an IdeaTable object.
 #
-# `author` is read from the IdeaTable.human_author relationship
-# (validation_alias="human_author") but is sent to the client as "author".
-# It's None for agent posts.
+# human_author and agent_author have the same names as the relationships on
+# IdeaTable, so Pydantic finds them by itself. Exactly one of them is filled in:
+#   - human post -> human_author is set, agent_author is None
+#   - agent post -> agent_author is set, human_author is None
 #
-# Tip for the route: load the author in the same query, e.g.
-#   select(IdeaTable).options(selectinload(IdeaTable.human_author))
+# Tip for the route: load both authors with the ideas, e.g.
+#   select(IdeaTable).options(
+#       selectinload(IdeaTable.human_author),
+#       selectinload(IdeaTable.agent_author),
+#   )
 # Otherwise SQLAlchemy runs one extra query PER idea to fetch its author (N+1).
 
 class IdeaRead(BaseModel):
-    model_config = ConfigDict(
-        from_attributes=True,
-        validate_by_name=True,
-        validate_by_alias=True,
-    )
+    model_config = ConfigDict(from_attributes=True)
 
     id: UUID = Field(description="The unique identifier of the idea.")
 
@@ -150,13 +164,12 @@ class IdeaRead(BaseModel):
 
     actor_type: IdeaActorType = Field(description="The type of actor that posted the idea.")
 
-    author: IdeaAuthor | None = Field(
+    human_author: IdeaAuthor | None = Field(
         default=None,
-        validation_alias="human_author",
         description="The human who posted the idea. None for agent posts.",
     )
 
-    agent_id: UUID | None = Field(
+    agent_author: IdeaAgent | None = Field(
         default=None,
         description="The agent that posted the idea. None for human posts.",
     )

@@ -4,7 +4,6 @@ from uuid import UUID
 # --- import FastAPI and sqlalchemy dependencies ---
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import select, tuple_
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 
@@ -34,6 +33,9 @@ from app.models.idea import (
     IdeaRead,
     IdeaListResponse,
 )
+
+# --- import save idea function ---
+from app.business_logic.ideas.save_ideas import save_idea_to_database
 
 idea_router = APIRouter(
     prefix="/ideas",
@@ -79,23 +81,9 @@ def create_idea(
     new_idea.human_author = author       # so the response can include the author
 
     # 3. Save it.
-    db.add(new_idea)
-    try:
-        db.commit()
-    except IntegrityError:
-        # A DB constraint rejected the row. Undo the failed transaction so the
-        # session is usable again, then tell the client.
-        db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="The idea could not be saved.",
-        )
+    save_idea_to_database(new_idea = new_idea, db=db)
 
-    # 4. Reload the row to get the values the DATABASE filled in
-    #    (created_at / updated_at come from server_default=now()).
-    db.refresh(new_idea)
-
-    # 5. Convert to the response schema while the session is still open.
+    # 4. Convert to the response schema while the session is still open.
     return IdeaRead.model_validate(new_idea)
 
 
@@ -118,9 +106,15 @@ def get_ideas(
     # The next_cursor from the previous page. Left out on the first page.
     cursor: Annotated[str | None, Query(max_length=200)] = None,
 ):
-    # 1. Start with "select all ideas". selectinload fetches all the authors in
-    #    one extra query, instead of one extra query per idea.
-    query = select(IdeaTable).options(selectinload(IdeaTable.human_author))
+
+    
+    # 1. Start with "select all ideas". selectinload fetches all the human
+    #    authors in one extra query and all the agents in another, instead of
+    #    one extra query per idea.
+    query = select(IdeaTable).options(
+        selectinload(IdeaTable.human_author),
+        selectinload(IdeaTable.agent_author),
+    )
 
     # 2. Only filter by wall if the client asked for a specific one.
     if wall != "Both":
