@@ -33,17 +33,6 @@ def all_users(db: Session = Depends(get_db)):
 
     # I want to get all users. just their ids and usernames
 
-    stmt = select(UserTable.id, UserTable.username)
-
-    all_users = db.execute(stmt).all()
-
-    return all_users
-
-    print("\n\n\n\n\n\n")
-    print(type(users))
-    # return {"users": users}
-    print("\n\n\n\n\n\n")
-
     return "all users have been returned"
 
 @user_router.get("/{user_name}")
