@@ -13,7 +13,7 @@ declare module 'axios' {
 
 
 const api: ReturnType<typeof axios.create> = axios.create({
-  baseURL: 'http://localhost:8000', // URL of backend server
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000', // URL of backend server
 
   // timeout: 10000, // Set a timeout for requests (in milliseconds)
 
